@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<title>SIMCHA LOGISTICS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#102b46;--blue:#1769aa;--gold:#e5ae42;--bg:#f3f6fa;--white:#fff;--text:#1d2939;--muted:#667085;--red:#c43232;--green:#16834a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,#102b46,#1769aa)}
+.login-card{background:white;padding:28px;border-radius:16px;width:100%;max-width:390px;box-shadow:0 12px 40px #0003}
+.brand{text-align:center;color:var(--navy);font-size:25px;font-weight:800;letter-spacing:1px}
+.brand small{display:block;font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:7px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:8px;background:white;margin:6px 0 13px}
+textarea{min-height:95px;resize:vertical}
+label{font-size:13px;font-weight:700;color:#344054}
+.primary,.secondary,.danger{border:0;padding:11px 15px;border-radius:8px;font-weight:700}
+.primary{background:var(--blue);color:white}
+.secondary{background:#e8eef5;color:var(--navy)}
+.danger{background:#fdeaea;color:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+#app{min-height:100vh}
+header{background:var(--navy);color:white;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header strong{font-size:18px;letter-spacing:.7px}
+header small{display:block;color:#c6d6e6;font-size:11px;margin-top:4px}
+.layout{display:flex;min-height:calc(100vh - 58px)}
+aside{width:220px;background:#fff;border-right:1px solid #e4e7ec;padding:15px;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;padding:11px;border:0;background:transparent;border-radius:7px;color:#344054;margin:2px 0}
+nav button.active,nav button:hover{background:#eaf2fa;color:var(--blue);font-weight:700}
+main{padding:20px;width:100%;max-width:1500px;margin:auto}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:23px;margin:0;color:var(--navy)}
+.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:15px 0}
+.card,.panel{background:white;border:1px solid #e5eaf0;border-radius:12px;padding:16px}
+.card strong{font-size:25px;color:var(--navy);display:block;margin-top:8px}
+.panel{margin:14px 0}
+.panel h3{margin:0 0 12px;color:var(--navy)}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #eaecf0;vertical-align:top}
+th{background:#f8fafc;color:#475467}
+.tablewrap{overflow-x:auto}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.smallbtn{padding:7px 9px;border:0;border-radius:6px;background:#eaf2fa;color:var(--blue);font-size:12px}
+.status{padding:5px 8px;background:#eaf7ef;color:var(--green);border-radius:20px;font-size:11px}
+#message{padding:11px;border-radius:8px;margin:10px 0;display:none;font-size:13px}
+#message.error{display:block;background:#fdeaea;color:#a12626}
+#message.ok{display:block;background:#eaf7ef;color:#126b3a}
+#recordModal{position:fixed;inset:0;background:#0008;z-index:10;display:flex;align-items:center;justify-content:center;padding:12px}
+.modal{background:white;border-radius:13px;padding:20px;width:100%;max-width:650px;max-height:92vh;overflow:auto}
+.modalhead{display:flex;justify-content:space-between;align-items:center}
+.modalhead h2{font-size:19px;color:var(--navy)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:700px){
+ .layout{display:block}
+ aside{width:100%;padding:8px;border-right:0;border-bottom:1px solid #ddd}
+ nav{display:flex;overflow-x:auto;gap:4px}
+ nav button{white-space:nowrap;width:auto;padding:9px}
+ main{padding:13px}
+ header{position:static}
+ .formgrid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<section id="login">
+ <div class="login-card">
+  <div class="brand">SIMCHA LOGISTICS<small>TRANSPORT & SUPPLY CHAIN MANAGEMENT</small></div>
+  <h2 style="text-align:center;margin-top:28px">Staff Login</h2>
+  <p class="muted" style="text-align:center">Sign in using your authorised staff account.</p>
+  <form id="loginForm">
+   <label>Email address</label>
+   <input id="email" type="email" required autocomplete="username" placeholder="name@example.com">
+   <label>Password</label>
+   <input id="password" type="password" required autocomplete="current-password" placeholder="Your password">
+   <button class="primary" style="width:100%" type="submit">Sign in</button>
+  </form>
+  <div id="loginMessage" class="muted" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<section id="app" class="hidden">
+ <header>
+  <div><strong>SIMCHA LOGISTICS</strong><small>Operations Management System</small></div>
+  <div style="text-align:right">
+   <span id="staffName"></span><small id="staffRole"></small>
+   <button id="logout" class="secondary" style="margin-top:6px;padding:7px 10px">Sign out</button>
+  </div>
+ </header>
+ <div class="layout">
+  <aside><nav id="navigation"></nav></aside>
+  <main>
+   <div class="topline">
+    <div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="pageDescription">Business overview</div></div>
+    <button id="addButton" class="primary">+ Add record</button>
+   </div>
+   <div id="message"></div>
+   <div id="dashboard"></div>
+   <div id="recordsArea"></div>
+   <footer>SIMCHA LOGISTICS · Secure staff workspace</footer>
+  </main>
+ </div>
+</section>
+
+<div id="recordModal" class="hidden">
+ <div class="modal">
+  <div class="modalhead"><h2 id="modalTitle">Add record</h2><button id="closeModal" class="secondary">Close</button></div>
+  <form id="recordForm">
+   <label>Record title / name *</label>
+   <input id="recordTitle" required maxlength="180" placeholder="Enter a clear name or reference">
+   <div class="formgrid">
+    <div><label>Reference number</label><input id="recordReference" maxlength="100" placeholder="Optional"></div>
+    <div><label>Status</label>
+     <select id="recordStatus">
+      <option>New</option><option>Pending</option><option>In Progress</option>
+      <option>Approved</option><option>Completed</option><option>Cancelled</option>
+     </select>
+    </div>
+    <div><label>Amount (TZS)</label><input id="recordAmount" type="number" min="0" step="0.01" placeholder="0"></div>
+    <div><label>Date</label><input id="recordDate" type="date"></div>
+    <div class="full"><label>Description / notes</label><textarea id="recordNotes" placeholder="Enter relevant information"></textarea></div>
+   </div>
+   <div class="actions">
+    <button class="primary" id="saveButton" type="submit">Save record</button>
+    <button class="secondary" type="button" id="cancelModal">Cancel</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+/* SIMCHA LOGISTICS SUPABASE CONNECTION */
+const SUPABASE_URL = "https://wkjfynozznwfnaqggxzx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0dyxqqfLydSPjDSfE85Eew_g2KmaBpy";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const MODULES = [
+ {id:"trips",name:"Trips",desc:"Trip planning, dispatch and delivery"},
+ {id:"costs",name:"Costs",desc:"Expenses, fuel and operational costs"},
+ {id:"approvals",name:"Approvals",desc:"Business approvals and decisions"},
+ {id:"customers",name:"Customers",desc:"Customer records and accounts"},
+ {id:"suppliers",name:"Suppliers",desc:"Supplier records and bills"},
+ {id:"fleet",name:"Fleet",desc:"Vehicles, trailers and maintenance"},
+ {id:"delivery_proofs",name:"Delivery Proofs",desc:"Delivery confirmation records"},
+ {id:"events",name:"Journey Events",desc:"Operational and journey event log"},
+ {id:"people",name:"People",desc:"Employees and staff records"},
+ {id:"payroll",name:"Payroll",desc:"Payroll records"},
+ {id:"advances",name:"Advances",desc:"Staff advances and repayments"},
+ {id:"books",name:"Books",desc:"Accounting and financial records"},
+ {id:"documents",name:"Documents",desc:"Business document register"},
+ {id:"archives",name:"Archives",desc:"Archived business records"},
+ {id:"settings",name:"Settings",desc:"Business configuration records"}
+];
+
+const ROLE_ACCESS = {
+ "Super Admin": MODULES.map(m=>m.id),
+ "Management":["trips","costs","approvals","customers","suppliers","fleet","documents","delivery_proofs","events","people","books","payroll","advances","archives","settings"],
+ "Secretary":["trips","costs","approvals","customers","documents","delivery_proofs"],
+ "Accountant":["trips","costs","approvals","people","books","payroll","advances","customers","suppliers","documents","archives"],
+ "Fleet Officer":["costs","approvals","fleet","documents","events"],
+ "Driver":["trips","delivery_proofs","events"]
+};
+
+let currentUser=null;
+let staff=null;
+let activeModule="dashboard";
+let editingRecord=null;
+let cachedRecords=[];
+
+const $ = id => document.getElementById(id);
+
+function notify(message,type="ok"){
+ const box=$("message");
+ box.textContent=message;
+ box.className=type;
+ box.style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+ setTimeout(()=>{box.style.display="none"},5000);
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[c]);
+}
+
+function allowedModules(){
+ return ROLE_ACCESS[staff?.role]||[];
+}
+
+function canDelete(){
+ return staff?.role==="Super Admin";
+}
+
+async function audit(action,collection,recordId,details={}){
+ const result=await db.from("audit_events").insert({
+  user_id:currentUser.id,
+  action,
+  collection:collection||null,
+  record_id:recordId||null,
+  details
+ });
+ if(result.error) console.error("Audit logging error:",result.error.message);
+}
+
+async function loadStaff(){
+ const {data,error}=await db.rpc("get_staff_context");
+ if(error) throw error;
+ if(!data||data.active!==true) throw new Error("No active staff profile is linked to this account.");
+ staff=data;
+}
+
+function showApp(){
+ $("login").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("staffName").textContent=staff.full_name;
+ $("staffRole").textContent=staff.role;
+ buildNavigation();
+ openModule("dashboard");
+}
+
+function buildNavigation(){
+ const nav=$("navigation");
+ nav.innerHTML="";
+ const dashboard=document.createElement("button");
+ dashboard.textContent="Dashboard";
+ dashboard.onclick=()=>openModule("dashboard");
+ dashboard.dataset.module="dashboard";
+ nav.appendChild(dashboard);
+
+ MODULES.filter(m=>allowedModules().includes(m.id)).forEach(m=>{
+  const b=document.createElement("button");
+  b.textContent=m.name;
+  b.dataset.module=m.id;
+  b.onclick=()=>openModule(m.id);
+  nav.appendChild(b);
+ });
+}
+
+async function openModule(module){
+ activeModule=module;
+ document.querySelectorAll("#navigation button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.module===module);
+ });
+ $("dashboard").innerHTML="";
+ $("recordsArea").innerHTML="";
+ $("addButton").classList.toggle("hidden",module==="dashboard");
+ if(module==="dashboard"){
+  $("pageTitle").textContent="Dashboard";
+  $("pageDescription").textContent="SIMCHA LOGISTICS business overview";
+  await loadDashboard();
+  return;
+ }
+ const item=MODULES.find(m=>m.id===module);
+ if(!item||!allowedModules().includes(module)){
+  notify("You do not have permission to open this section.","error");
+  return;
+ }
+ $("pageTitle").textContent=item.name;
+ $("pageDescription").textContent=item.desc;
+ await loadRecords();
+}
+
+async function loadDashboard(){
+ $("dashboard").innerHTML='<div class="cards"><div class="card">Your role<strong>'+escapeHTML(staff.role)+'</strong></div><div class="card">Available sections<strong>'+allowedModules().length+'</strong></div><div class="card">Account status<strong>Active</strong></div></div><div class="panel"><h3>Welcome to SIMCHA LOGISTICS</h3><p>Use the navigation to manage the business records available to your staff role.</p><p class="muted">Records are stored centrally in Supabase and access is controlled by database permissions.</p></div>';
+ let total=0;
+ for(const module of allowedModules()){
+  const {count,error}=await db.from("app_records").select("id",{count:"exact",head:true}).eq("collection",module);
+  if(!error) total+=count||0;
+ }
+ $("dashboard").innerHTML+='<div class="cards"><div class="card">Accessible business records<strong>'+total+'</strong></div><div class="card">Accessible modules<strong>'+allowedModules().length+'</strong></div></div>';
+}
+
+async function loadRecords(){
+ $("recordsArea").innerHTML='<div class="panel">Loading records...</div>';
+ const {data,error}=await db.from("app_records")
+  .select("id,collection,record_id,data,created_at,updated_at,created_by")
+  .eq("collection",activeModule)
+  .order("created_at",{ascending:false})
+  .limit(500);
+ if(error){
+  $("recordsArea").innerHTML='<div class="panel">Could not load records: '+escapeHTML(error.message)+'</div>';
+  return;
+ }
+ cachedRecords=data||[];
+ renderRecords();
+}
+
+function renderRecords(){
+ if(!cachedRecords.length){
+  $("recordsArea").innerHTML='<div class="panel"><h3>No records yet</h3><p class="muted">Use Add record to create the first record in this section.</p></div>';
+  return;
+ }
+ let html='<div class="panel"><div class="topline"><h3>Records ('+cachedRecords.length+')</h3><input id="searchRecords" style="max-width:240px;margin:0" placeholder="Search records..."></div><div class="tablewrap"><table><thead><tr><th>Title</th><th>Reference</th><th>Status</th><th>Amount (TZS)</th><th>Date</th><th>Actions</th></tr></thead><tbody>';
+ cachedRecords.forEach(r=>{
+  const d=r.data||{};
+  html+='<tr data-search="'+escapeHTML([d.title,d.reference,d.status,d.notes].join(" ").toLowerCase())+'">'+
+   '<td><strong>'+escapeHTML(d.title||"Untitled")+'</strong><div class="muted">'+escapeHTML(d.notes||"")+'</div></td>'+
+   '<td>'+escapeHTML(d.reference||"—")+'</td>'+
+   '<td><span class="status">'+escapeHTML(d.status||"New")+'</span></td>'+
+   '<td>'+escapeHTML(d.amount?Number(d.amount).toLocaleString("en-US"):"—")+'</td>'+
+   '<td>'+escapeHTML(d.date||"—")+'</td><td><div class="actions">'+
+   '<button class="smallbtn" data-edit="'+escapeHTML(r.id)+'">View / Edit</button>'+
+   (canDelete()?'<button class="smallbtn" data-delete="'+escapeHTML(r.id)+'">Delete</button>':'')+
+   '</div></td></tr>';
+ });
+ html+='</tbody></table></div></div>';
+ $("recordsArea").innerHTML=html;
+ $("searchRecords").addEventListener("input",e=>{
+  const q=e.target.value.toLowerCase();
+  document.querySelectorAll("#recordsArea tbody tr").forEach(tr=>{
+   tr.style.display=tr.dataset.search.includes(q)?"":"none";
+  });
+ });
+ $("recordsArea").querySelectorAll("[data-edit]").forEach(b=>{
+  b.onclick=()=>editRecord(b.dataset.edit);
+ });
+ $("recordsArea").querySelectorAll("[data-delete]").forEach(b=>{
+  b.onclick=()=>deleteRecord(b.dataset.delete);
+ });
+}
+
+function openRecordModal(record=null){
+ editingRecord=record;
+ $("recordForm").reset();
+ $("modalTitle").textContent=record?"Edit record":"Add record";
+ if(record){
+  const d=record.data||{};
+  $("recordTitle").value=d.title||"";
+  $("recordReference").value=d.reference||"";
+  $("recordStatus").value=d.status||"New";
+  $("recordAmount").value=d.amount??"";
+  $("recordDate").value=d.date||"";
+  $("recordNotes").value=d.notes||"";
+ }
+ $("recordModal").classList.remove("hidden");
+}
+
+function closeRecordModal(){
+ $("recordModal").classList.add("hidden");
+ editingRecord=null;
+}
+
+async function editRecord(id){
+ const record=cachedRecords.find(r=>r.id===id);
+ if(record) openRecordModal(record);
+}
+
+async function saveRecord(event){
+ event.preventDefault();
+ const button=$("saveButton");
+ button.disabled=true;
+ button.textContent="Saving...";
+ const data={
+  title:$("recordTitle").value.trim(),
+  reference:$("recordReference").value.trim(),
+  status:$("recordStatus").value,
+  amount:$("recordAmount").value===""?null:Number($("recordAmount").value),
+  date:$("recordDate").value||null,
+  notes:$("recordNotes").value.trim()
+ };
+ try{
+  if(editingRecord){
+   const {error}=await db.from("app_records")
+    .update({data,updated_by:currentUser.id})
+    .eq("id",editingRecord.id)
+    .eq("collection",activeModule);
+   if(error) throw error;
+   await audit("UPDATE",activeModule,editingRecord.record_id,{title:data.title});
+  }else{
+   const recordId=crypto.randomUUID();
+   const {error}=await db.from("app_records").insert({
+    collection:activeModule,
+    record_id:recordId,
+    data,
+    created_by:currentUser.id,
+    updated_by:currentUser.id
+   });
+   if(error) throw error;
+   await audit("CREATE",activeModule,recordId,{title:data.title});
+  }
+  closeRecordModal();
+  notify("Record saved successfully.");
+  await loadRecords();
+ }catch(error){
+  notify("Save failed: "+error.message,"error");
+ }finally{
+  button.disabled=false;
+  button.textContent="Save record";
+ }
+}
+
+async function deleteRecord(id){
+ if(!canDelete()){
+  notify("Only the Super Admin can delete records.","error");
+  return;
+ }
+ const record=cachedRecords.find(r=>r.id===id);
+ if(!record)return;
+ if(!confirm("Permanently delete this record? The audit history will be retained."))return;
+ const {error}=await db.from("app_records").delete().eq("id",id);
+ if(error){
+  notify("Delete failed: "+error.message,"error");
+  return;
+ }
+ await audit("DELETE",activeModule,record.record_id,{title:record.data?.title||""});
+ notify("Record deleted.");
+ await loadRecords();
+}
+
+async function signOut(){
+ await db.auth.signOut();
+ currentUser=null;
+ staff=null;
+ $("app").classList.add("hidden");
+ $("login").classList.remove("hidden");
+ $("password").value="";
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const msg=$("loginMessage");
+ msg.textContent="Signing in...";
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){
+  msg.textContent="Sign-in failed: "+error.message;
+  return;
+ }
+ currentUser=data.user;
+ try{
+  await loadStaff();
+  await audit("LOGIN",null,null,{email:currentUser.email});
+  showApp();
+ }catch(err){
+  await db.auth.signOut();
+  msg.textContent=err.message;
+ }
+});
+
+$("recordForm").addEventListener("submit",saveRecord);
+$("addButton").onclick=()=>openRecordModal();
+$("closeModal").onclick=closeRecordModal;
+$("cancelModal").onclick=closeRecordModal;
+$("logout").onclick=signOut;
+
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  staff=null;
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+ }
+});
+
+async function initialise(){
+ const {data,error}=await db.auth.getSession();
+ if(error)return;
+ if(data.session){
+  currentUser=data.session.user;
+  try{
+   await loadStaff();
+   showApp();
+  }catch(e){
+   await db.auth.signOut();
+   $("loginMessage").textContent=e.message;
+  }
+ }
+}
+initialise();
+</script>
+</body>
+</html>
