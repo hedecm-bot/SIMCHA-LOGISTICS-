@@ -112,7 +112,7 @@ main{flex:1;min-width:0;padding:20px 24px 40px;max-width:1500px;margin:0 auto;wi
 <script>
 "use strict";
 
-const BUILD = "2026-12-21-v5.3-cash-split";
+const BUILD = "2026-12-21-v5.4-income";
 console.log("[SIMCHA] build:", BUILD);
 
 window.forceRefresh = async function(){
@@ -158,6 +158,7 @@ const MODULES=[
 ["events","Journey events","Operations","Journey milestones, delays, incidents and updates"],
 ["fleet","Fleet","Operations","Vehicles, trailers, inspections and maintenance"],
 ["costs","Costs & fuel","Finance","Fuel, repairs, tolls, allowances and operating expenses"],
+["income","Income","Finance","Other income — interest, rentals, commission, refunds and asset sales"],
 ["journal","Journal","Finance","All accounting entries — auto-posted and manual"],
 ["reports","Reports","Finance","Profit & Loss, Balance Sheet, Cash Flow, Trial Balance"],
 ["analysis","Analysis","Finance","Profit per trip, truck, driver and customer analytics"],
@@ -174,7 +175,7 @@ const MODULES=[
 
 const NAV_GROUPS=[
   {label:"Operations", items:["trips","delivery_proofs","events","fleet"]},
-  {label:"Finance", items:["costs","journal","reports","analysis","approvals"]},
+  {label:"Finance", items:["costs","income","journal","reports","analysis","approvals"]},
   {label:"Directory", items:["customers","suppliers"]},
   {label:"People", items:["people","payroll","advances"]},
   {label:"Administration", items:["documents","archives","settings"]}
@@ -183,9 +184,9 @@ const NAV_GROUPS=[
 const ROLE_MAP={"Secretary":"Accounts & Admin","Accountant":"Accounts & Admin","Fleet Officer":"Accounts & Admin"};
 
 const ACCESS={
-  "Super Admin":["trips","delivery_proofs","events","fleet","costs","journal","reports","analysis","approvals","customers","suppliers","people","payroll","advances","documents","archives","settings"],
-  "Management":["trips","delivery_proofs","events","fleet","costs","journal","reports","analysis","approvals","customers","suppliers","people","payroll","advances","documents","archives","settings"],
-  "Accounts & Admin":["trips","delivery_proofs","events","fleet","costs","journal","reports","analysis","approvals","customers","suppliers","people","payroll","advances","documents","archives"],
+  "Super Admin":["trips","delivery_proofs","events","fleet","costs","income","journal","reports","analysis","approvals","customers","suppliers","people","payroll","advances","documents","archives","settings"],
+  "Management":["trips","delivery_proofs","events","fleet","costs","income","journal","reports","analysis","approvals","customers","suppliers","people","payroll","advances","documents","archives","settings"],
+  "Accounts & Admin":["trips","delivery_proofs","events","fleet","costs","income","journal","reports","analysis","approvals","customers","suppliers","people","payroll","advances","documents","archives"],
   "Driver":["trips","delivery_proofs","events"]
 };
 
@@ -203,6 +204,7 @@ delivery_proofs:[["trip_reference","Trip reference","text",true],["recipient","R
 events:[["trip_reference","Trip reference","text",true],["event_time","Event date and time","datetime-local",true],["event_type","Event type","select",true,["Departure","Checkpoint","Delay","Breakdown","Accident / incident","Arrival","Loading","Offloading","Other"]],["location","Location","text",true],["reported_by","Reported by","text",false],["notes","Details","textarea",true]],
 fleet:[["registration","Vehicle / trailer registration","text",true],["asset_type","Asset type","select",true,["Truck","Trailer","Other"]],["make_model","Make / model","text",false],["year","Year","number",false],["assigned_driver","Assigned driver","text",false],["odometer","Current odometer (km)","number",false],["service_due","Next service due","date",false],["insurance_expiry","Insurance expiry","date",false],["inspection_expiry","Inspection expiry","date",false],["status","Asset status","select",true,["Available","On Trip","Under Maintenance","Out of Service"]],["notes","Notes","textarea",false]],
 costs:[["cost_date","Expense date","date",true],["trip_reference","Trip reference","text",false],["cost_type","Cost category","select",true,["Fuel","Repairs","Tyres","Tolls","Loading / offloading","Crew allowance","Accommodation","Fines","Insurance","Other"]],["vehicle","Vehicle registration","text",false],["supplier","Supplier / payee","text",false],["quantity","Quantity (e.g. litres)","number",false],["unit_price","Unit price (TZS)","number",false],["amount","Total amount (TZS)","number",true],["payment_method","Payment method","select",false,["Cash","Bank","Mobile money","Cheque","Credit","Other"]],["receipt_reference","Receipt reference","text",false],["notes","Details","textarea",false]],
+income:[["income_date","Income date","date",true],["income_type","Income type","select",true,["Other income","Interest received","Rental income","Commission earned","Sale of asset","Refund received","Insurance claim"]],["source","Received from","text",false],["amount","Amount (TZS)","number",true],["payment_method","Payment method","select",true,["Cash","Bank","Mobile money","Cheque"]],["notes","Description / details","textarea",false]],
 customers:[["contact_person","Contact person","text",false],["phone","Phone","tel",false],["email","Email","email",false],["address","Address","text",false],["tax_number","TIN / tax number","text",false],["credit_limit","Credit limit (TZS)","number",false],["payment_terms","Payment terms","text",false],["notes","Notes","textarea",false]],
 suppliers:[["contact_person","Contact person","text",false],["phone","Phone","tel",false],["email","Email","email",false],["address","Address","text",false],["service","Goods / services supplied","text",false],["payment_terms","Payment terms","text",false],["notes","Notes","textarea",false]],
 approvals:[["request_type","Request type","select",true,["Trip dispatch","Expense","Purchase","Payment","Credit","Record correction","Other"]],["requested_by","Requested by","text",true],["request_date","Request date","date",true],["amount","Amount (TZS)","number",false],["decision","Decision","select",true,["Pending","Approved","Rejected","Returned for correction"]],["decided_by","Decision by","text",false],["decision_date","Decision date","date",false],["notes","Justification / decision notes","textarea",false]],
@@ -240,8 +242,8 @@ const CALC_PREVIEW={
   advances:v=>{const a=parseFloat(v.amount);if(!isFinite(a))return null;const r=parseFloat(v.repaid)||0;return `<strong>TZS ${fmt(a)}</strong> advance − <strong>${fmt(r)}</strong> repaid = <strong>TZS ${fmt(Math.max(0,a-r))}</strong> outstanding`}
 };
 
-const AUTO_REF={trips:"TRP",costs:"CST",events:"EVT",delivery_proofs:"DOP",documents:"DOC",advances:"ADV",payroll:"PAY"};
-const APPROVAL_TYPES={trips:"Job approval",costs:"Expense",fleet:"Expense",delivery_proofs:"Record correction",events:"Record correction",customers:"Credit",suppliers:"Payment approval",people:"Record correction",payroll:"Payroll approval",advances:"Advance approval",documents:"Record correction"};
+const AUTO_REF={trips:"TRP",costs:"CST",income:"INC",events:"EVT",delivery_proofs:"DOP",documents:"DOC",advances:"ADV",payroll:"PAY"};
+const APPROVAL_TYPES={trips:"Job approval",costs:"Expense",income:"Income approval",fleet:"Expense",delivery_proofs:"Record correction",events:"Record correction",customers:"Credit",suppliers:"Payment approval",people:"Record correction",payroll:"Payroll approval",advances:"Advance approval",documents:"Record correction"};
 const RELATED_ACTIONS={trips:[{module:"costs",field:"trip_reference",label:"+Cost"},{module:"delivery_proofs",field:"trip_reference",label:"+Proof"},{module:"events",field:"trip_reference",label:"+Event"}]};
 
 let user=null,profile=null,moduleNow="dashboard",rows=[],editing=null;
@@ -499,7 +501,7 @@ async function saveForm(e){
     data[k]=el?.type==="number"?(v===""?null:Number(v)):v.trim();
   }
   try{
-    if(!data.title)data.title=data.full_name||data.registration||data.customer||data.account_name||data.employee||data.request_type||data.document_type||data.setting_group||data.trip_reference||data.recipient||data.original_reference||data.reference||"Record";
+    if(!data.title)data.title=data.full_name||data.registration||data.customer||data.account_name||data.employee||data.request_type||data.document_type||data.setting_group||data.trip_reference||data.recipient||data.original_reference||data.income_type||data.reference||"Record";
 
     if(editing){
       const { error: updErr } = await db.from("app_records")
@@ -521,7 +523,8 @@ async function saveForm(e){
       await logAudit("CREATE",moduleNow,rid,{title:data.title});
     }
     closeForm();
-    msg("Record saved."+(moduleNow==="costs"?" Accounting entry posted automatically.":""));
+    const msgExtra = moduleNow==="costs"?" Accounting entry posted automatically.":moduleNow==="income"?" Income recorded and accounting entry posted.":"";
+    msg("Record saved."+msgExtra);
     if(moduleNow==="analysis"){await loadAnalysis()}else{await loadRows()}
   }catch(err){
     console.error("[SIMCHA] Save failed:",err);
@@ -538,7 +541,7 @@ function openApprovalDialog(row){
   $("calcPreview").classList.add("hidden");
   $("fields").innerHTML=`
     <div class="span2"><label>Request type *</label>
-      <select name="_type" required>${["Job approval","Expense","Payment approval","Credit","Correction","Archive","Journal adjustment"].map(t=>`<option ${t===APPROVAL_TYPES[moduleNow]?"selected":""}>${t}</option>`).join("")}</select></div>
+      <select name="_type" required>${["Job approval","Expense","Income approval","Payment approval","Credit","Correction","Archive","Journal adjustment"].map(t=>`<option ${t===APPROVAL_TYPES[moduleNow]?"selected":""}>${t}</option>`).join("")}</select></div>
     <div><label>Amount (TZS)</label><input name="_amount" type="number" min="0" step="any" value="${esc(recordAmount(row))}"></div>
     <div><label>Record</label><input value="${esc(row.data?.reference||row.data?.title||row.record_id)}" disabled></div>
     <div class="span2"><label>Reason *</label><textarea name="_reason" required placeholder="Explain why this needs approval"></textarea></div>`;
@@ -599,6 +602,7 @@ async function renderReportBody(tab,from,to){
       let html=`<div class="panel"><h3>Profit &amp; Loss</h3><p class="muted">Period: ${esc(f)} → ${esc(t)}</p>`;
       html+=`<div class="pnl-line"><span>Transport revenue</span><span class="val">${fmtCurr(d.revenue||0)}</span></div>`;
       html+=`<div class="pnl-line"><span>Other income</span><span class="val">${fmtCurr(d.other_income||0)}</span></div>`;
+      (d.other_income_detail||[]).forEach(x=>{html+=`<div class="pnl-line" style="padding-left:20px"><span>${esc(x.name)}</span><span class="val">${fmtCurr(x.amount)}</span></div>`});
       html+=`<div class="pnl-line subtotal"><span>Total income</span><span class="val">${fmtCurr(d.total_income||0)}</span></div>`;
       html+=`<div class="pnl-line"><span><strong>Direct costs</strong></span><span class="val">(${fmtCurr(d.direct_costs||0)})</span></div>`;
       (d.direct_cost_detail||[]).forEach(x=>{html+=`<div class="pnl-line" style="padding-left:20px"><span>${esc(x.name)}</span><span class="val">${fmtCurr(x.amount)}</span></div>`});
@@ -643,9 +647,7 @@ async function renderReportBody(tab,from,to){
       if(error)throw error;
       const d=data||{};
       let html=`<div class="panel"><h3>Trial Balance</h3><p class="muted">As of: ${esc(t)}</p>`;
-      html+=`<div class="tablewrap"><table><thead><tr>
-        <th>Code</th><th>Account</th><th>Type</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th>
-        </tr></thead><tbody>`;
+      html+=`<div class="tablewrap"><table><thead><tr><th>Code</th><th>Account</th><th>Type</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead><tbody>`;
       (d.accounts||[]).forEach(a=>{
         html+=`<tr>
           <td data-label="Code">${esc(a.code)}</td>
@@ -679,10 +681,7 @@ async function renderReportBody(tab,from,to){
         const d=data||{};
         if(!d.entries||!d.entries.length){result.innerHTML='<p class="muted">No entries for this account in this period.</p>';return}
         let html=`<p class="muted">Opening: <strong>${fmtCurr(d.opening)}</strong></p>`;
-        html+=`<div class="tablewrap"><table><thead><tr>
-          <th>Date</th><th>Reference</th><th>Description</th>
-          <th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th>
-          </tr></thead><tbody>`;
+        html+=`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Reference</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead><tbody>`;
         d.entries.forEach(e=>{
           html+=`<tr>
             <td data-label="Date">${esc(e.entry_date)}</td>
@@ -710,19 +709,19 @@ async function loadJournal(){
     if(error)throw error;
     const entries=data||[];
     if(!entries.length){
-      $("content").innerHTML='<div class="panel"><div class="empty"><h3>No journal entries yet</h3><p class="muted">Journal entries appear here automatically when costs and trip deliveries are recorded. Payroll and supplier bill postings also appear here.</p></div></div>';
+      $("content").innerHTML='<div class="panel"><div class="empty"><h3>No journal entries yet</h3><p class="muted">Journal entries appear here automatically when costs, income and trip deliveries are recorded.</p></div></div>';
       return;
     }
     let html=`<div class="panel"><div class="toolbar">
       <input id="jSearch" placeholder="Search descriptions…">
-      <select id="jSource"><option value="">All sources</option><option value="costs">Costs</option><option value="trips">Trips</option><option value="payroll_runs">Payroll</option><option value="staff_advances">Advances</option><option value="supplier_bills">Supplier bills</option><option value="journal">Manual</option></select>
+      <select id="jSource"><option value="">All sources</option><option value="costs">Costs</option><option value="income">Income</option><option value="trips">Trips</option><option value="payroll_runs">Payroll</option><option value="staff_advances">Advances</option><option value="supplier_bills">Supplier bills</option><option value="journal">Manual</option></select>
       <span class="muted">${entries.length} entries (max 500)</span>
     </div></div>`;
     html+=`<div class="panel" style="padding:0"><div class="tablewrap" style="border:0;border-radius:0">
       <table><thead><tr><th>Date</th><th>Reference</th><th>Description</th><th>Source</th><th class="num">Amount</th><th>Action</th></tr></thead><tbody>
       ${entries.map(e=>{
         const totalDebit=(e.simcha_journal_lines||[]).reduce((s,l)=>s+(parseFloat(l.debit)||0),0);
-        const srcClass=e.source_collection==="costs"?"warn":e.source_collection==="trips"?"good":"";
+        const srcClass=e.source_collection==="costs"?"warn":e.source_collection==="income"?"good":e.source_collection==="trips"?"good":"";
         return `<tr>
           <td data-label="Date">${esc(e.entry_date)}</td>
           <td data-label="Reference"><strong>${esc(e.journal_reference)}</strong></td>
@@ -915,6 +914,12 @@ function moduleStats(rows){
     stats.push(`<div class="stat"><span>Total costs</span><strong>${fmtCurr(total)}</strong></div>`);
     stats.push(`<div class="stat"><span>Fuel</span><strong>${fmtCurr(fuel)}</strong></div>`);
     stats.push(`<div class="stat"><span>Records</span><strong>${rows.length}</strong></div>`);
+  }else if(moduleNow==="income"){
+    const total=rows.reduce((s,r)=>s+num(r.data?.amount),0);
+    const interest=rows.filter(r=>r.data?.income_type==="Interest received").reduce((s,r)=>s+num(r.data?.amount),0);
+    stats.push(`<div class="stat good"><span>Total income</span><strong>${fmtCurr(total)}</strong></div>`);
+    stats.push(`<div class="stat"><span>Interest</span><strong>${fmtCurr(interest)}</strong></div>`);
+    stats.push(`<div class="stat"><span>Records</span><strong>${rows.length}</strong></div>`);
   }else if(moduleNow==="advances"){
     const outstanding=rows.filter(r=>["Outstanding","Partly Repaid"].includes(r.data?.status)).reduce((s,r)=>s+num(r.data?.balance),0);
     stats.push(`<div class="stat"><span>Outstanding</span><strong>${fmtCurr(outstanding)}</strong></div>`);
@@ -1021,6 +1026,7 @@ async function dashboard(){
       <div class="card"><span>Total records</span><strong>${total}</strong></div>
       <div class="card"><span>Trips</span><strong>${counts.find(x=>x.id==="trips")?.count||0}</strong></div>
       <div class="card"><span>Costs</span><strong>${counts.find(x=>x.id==="costs")?.count||0}</strong></div>
+      <div class="card"><span>Income</span><strong>${counts.find(x=>x.id==="income")?.count||0}</strong></div>
       <div class="card"><span>Approvals</span><strong>${counts.find(x=>x.id==="approvals")?.count||0}</strong></div>
       <div class="card ${pnlClass}"><span>Net profit (month)</span><strong>${fmtCurr(pnlNet)}</strong></div>
     </div>`;
@@ -1030,7 +1036,8 @@ async function dashboard(){
       const cls=pnlClass;
       html+=`<div class="panel"><h3>Profit &amp; Loss — this month</h3>
         <div class="cards">
-          <div class="card"><span>Revenue</span><strong>${fmtCurr(pnl.revenue||0)}</strong></div>
+          <div class="card"><span>Transport revenue</span><strong>${fmtCurr(pnl.revenue||0)}</strong></div>
+          <div class="card"><span>Other income</span><strong>${fmtCurr(pnl.other_income||0)}</strong></div>
           <div class="card"><span>Direct costs</span><strong>${fmtCurr(pnl.direct_costs||0)}</strong></div>
           <div class="card"><span>Operating expenses</span><strong>${fmtCurr(pnl.operating_expenses||0)}</strong></div>
           <div class="card ${cls}"><span>Net profit</span><strong>${fmtCurr(np)}</strong></div>
