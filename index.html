@@ -1,860 +1,176 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f1f33">
-<title>SIMCHA LOGISTICS | Operations</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root {
-  --navy: #0f1f33;
-  --blue: #1a6fb5;
-  --bg: #f4f7fb;
-  --ink: #1a2332;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --card: #ffffff;
-  --radius: 10px;
-  --shadow: 0 1px 3px rgba(15,31,51,.06), 0 4px 16px rgba(15,31,51,.04);
-  --sidebar-w: 248px;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-button, input, select, textarea { font: inherit; }
-button { cursor: pointer; }
-.hidden { display: none !important; }
-
-/* Login */
-#login {
-  min-height: 100dvh; display: grid; place-items: center; padding: 24px;
-  background: linear-gradient(160deg, #0c1a2b 0%, #163a5f 50%, #1a6fb5 100%);
-}
-.loginbox {
-  background: #fff; width: min(100%, 400px); padding: 40px 36px;
-  border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0,0,0,.35);
-}
-.brand { font-size: 24px; font-weight: 800; color: var(--navy); text-align: center; }
-.brand small { display: block; font-size: 10px; letter-spacing: 2.5px; color: var(--muted); margin-top: 6px; font-weight: 600; text-transform: uppercase; }
-label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin: 14px 0 6px; }
-input, select, textarea {
-  width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 11px 13px;
-  background: #fff; color: var(--ink);
-}
-input:focus, select:focus, textarea:focus {
-  outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,111,181,.15);
-}
-textarea { min-height: 90px; resize: vertical; }
-.btn {
-  border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 600;
-}
-.btn:disabled { opacity: .55; cursor: not-allowed; }
-.primary { background: var(--blue); color: #fff; }
-.soft { background: #e8f1f8; color: var(--navy); }
-.danger { background: #fee2e2; color: #b91c1c; }
-.gold { background: #fef3c7; color: #92400e; }
-.full { width: 100%; }
-.muted { color: var(--muted); font-size: 12.5px; }
-.error { color: #b91c1c; background: #fef2f2; padding: 11px 14px; border-radius: 8px; margin-top: 14px; font-size: 13px; }
-.success { color: #166534; background: #f0fdf4; padding: 11px 14px; border-radius: 8px; margin-top: 14px; font-size: 13px; }
-
-/* App */
-#app { display: flex; flex-direction: column; min-height: 100dvh; }
-header {
-  background: var(--navy); color: #fff; padding: 0 20px; height: 56px;
-  display: flex; align-items: center; justify-content: space-between;
-  position: sticky; top: 0; z-index: 30;
-}
-.header-left { display: flex; align-items: center; gap: 12px; }
-.header-left b { font-size: 15px; font-weight: 700; }
-.header-left small { color: #94a3b8; font-size: 11px; }
-.user { display: flex; align-items: center; gap: 12px; font-size: 13px; }
-.user-info { text-align: right; line-height: 1.3; }
-.user-info span { font-weight: 600; }
-.user-info small { display: block; color: #94a3b8; font-size: 11px; }
-
-.shell { display: flex; flex: 1; min-height: 0; }
-
-/* Sidebar */
-aside {
-  width: var(--sidebar-w); flex-shrink: 0; background: var(--navy);
-  color: #e2e8f0; overflow-y: auto;
-}
-.sidebar-scroll { padding: 12px 10px 24px; }
-.nav-item, .nav-sub {
-  display: block; width: 100%; text-align: left; border: 0;
-  background: transparent; color: #cbd5e1; padding: 9px 12px;
-  border-radius: 8px; font-size: 13.5px; margin: 1px 0;
-}
-.nav-item:hover, .nav-sub:hover { background: rgba(255,255,255,.07); color: #fff; }
-.nav-item.active, .nav-sub.active { background: var(--blue); color: #fff; font-weight: 600; }
-.nav-group { margin-top: 8px; }
-.nav-group-header {
-  display: flex; justify-content: space-between; align-items: center;
-  width: 100%; border: 0; background: transparent; color: #94a3b8;
-  padding: 10px 12px 6px; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.6px; text-transform: uppercase; cursor: pointer;
-}
-.nav-group-body { display: none; padding-left: 6px; }
-.nav-group.open .nav-group-body { display: block; }
-.nav-sub { padding-left: 20px; font-size: 13px; color: #94a3b8; }
-.badge {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
-  background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; margin-left: 6px;
-}
-
-/* Main */
-main { flex: 1; padding: 24px 28px; overflow-y: auto; }
-.heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-h1 { font-size: 22px; color: var(--navy); margin: 0; font-weight: 700; }
-.page-sub { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
-
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
-.card, .panel {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 18px; box-shadow: var(--shadow);
-}
-.card span { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-.card strong { display: block; font-size: 24px; color: var(--navy); margin-top: 6px; font-weight: 700; }
-.panel { margin-bottom: 16px; }
-.panel h3 { font-size: 14px; font-weight: 650; color: var(--navy); margin: 0 0 12px; }
-
-.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
-.span2 { grid-column: 1 / -1; }
-
-.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
-.toolbar input, .toolbar select { max-width: 220px; }
-
-.tablewrap { overflow: auto; border-radius: 8px; border: 1px solid var(--line); }
-table { width: 100%; border-collapse: collapse; min-width: 700px; }
-th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid #f1f5f9; font-size: 13px; vertical-align: top; }
-th { background: #f8fafc; color: #475569; font-weight: 600; position: sticky; top: 0; font-size: 12px; text-transform: uppercase; }
-.tag { display: inline-block; padding: 3px 9px; border-radius: 20px; background: #f1f5f9; font-size: 11px; font-weight: 600; }
-.tag.good { background: #dcfce7; color: #166534; }
-.tag.warn { background: #fef3c7; color: #92400e; }
-.tag.bad { background: #fee2e2; color: #991b1b; }
-.tag.lock { background: #f3e8ff; color: #6b21a8; }
-.actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.mini { border: 0; background: #e8f2fa; color: #1d4ed8; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-.mini.danger { background: #fee2e2; color: #b91c1c; }
-.mini.gold { background: #fef3c7; color: #92400e; }
-
-/* Modal */
-#modal {
-  position: fixed; inset: 0; background: rgba(15,23,42,.55);
-  z-index: 50; display: grid; place-items: center; padding: 16px;
-}
-.dialog {
-  background: #fff; width: min(100%, 720px); max-height: 90dvh; overflow: auto;
-  border-radius: 14px; padding: 24px;
-}
-.dialoghead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.dialogfoot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
-.notice {
-  padding: 11px 14px; border-radius: 8px; background: #fffbeb; color: #92400e;
-  font-size: 12.5px; margin: 12px 0 16px; border: 1px solid #fde68a;
-}
-footer { text-align: center; color: #94a3b8; font-size: 11px; padding: 28px 0 12px; }
-
-@media (max-width: 860px) {
-  .shell { flex-direction: column; }
-  aside { width: 100%; max-height: 0; overflow: hidden; transition: max-height .3s; }
-  aside.open { max-height: 70vh; overflow-y: auto; }
-  .menu-toggle { display: inline-flex !important; }
-  main { padding: 16px; }
-  .grid { grid-template-columns: 1fr; }
-}
-.menu-toggle {
-  display: none; background: transparent; border: 0; color: #fff;
-  padding: 6px; font-size: 20px;
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIMCHA Login Test</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0f1f33;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #1a2332;
+    }
+    .box {
+      background: white;
+      padding: 30px 24px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      text-align: center;
+      color: #0f1f33;
+    }
+    p {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      margin: 0 0 24px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 14px 0 6px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 16px; /* important for mobile */
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      background: #1a6fb5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.6;
+    }
+    #msg {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .error { background: #fef2f2; color: #b91c1c; display: block; }
+    .success { background: #f0fdf4; color: #166534; display: block; }
+    .info { background: #f1f5f9; color: #334155; display: block; }
+  </style>
 </head>
 <body>
+  <div class="box">
+    <h1>SIMCHA LOGISTICS</h1>
+    <p>Login Test (Mobile)</p>
 
-<section id="login">
-  <div class="loginbox">
-    <div class="brand">SIMCHA LOGISTICS<small>Transport &amp; Supply Chain</small></div>
-    <h2 style="text-align:center;margin:32px 0 8px;font-size:18px;font-weight:650;color:var(--navy)">Staff sign-in</h2>
-    <p class="muted" style="text-align:center;margin:0 0 4px">Authorised accounts only</p>
-    <form id="loginForm">
-      <label>Email address</label>
-      <input id="email" type="email" autocomplete="username" required placeholder="staff@example.com">
+    <form id="form">
+      <label>Email</label>
+      <input type="email" id="email" required placeholder="your@email.com" autocomplete="username">
+
       <label>Password</label>
-      <input id="password" type="password" autocomplete="current-password" required>
-      <button class="btn primary full" style="margin-top:20px" type="submit" id="loginBtn">Sign in</button>
+      <input type="password" id="password" required autocomplete="current-password">
+
+      <button type="submit" id="btn">Sign in</button>
     </form>
-    <div id="loginMsg" aria-live="polite"></div>
+
+    <div id="msg"></div>
   </div>
-</section>
 
-<section id="app" class="hidden">
-  <header>
-    <div class="header-left">
-      <button class="menu-toggle" id="menuToggle">☰</button>
-      <b>SIMCHA LOGISTICS</b>
-      <small>Operations</small>
-    </div>
-    <div class="user">
-      <div class="user-info">
-        <span id="staffName"></span>
-        <small id="staffRole"></small>
-      </div>
-      <button id="logout" class="btn soft" style="padding:6px 12px;font-size:12px">Sign out</button>
-    </div>
-  </header>
+  <script>
+    const SUPABASE_URL = "https://wkjfynozznwfnaqggxzx.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_0dyxqqfLydSPjDSfE85Eew_g2KmaBpy";
 
-  <div class="shell">
-    <aside id="sidebar">
-      <div class="sidebar-scroll">
-        <nav id="nav"></nav>
-      </div>
-    </aside>
-    <main>
-      <div class="heading">
-        <div>
-          <h1 id="pageTitle">Dashboard</h1>
-          <div class="page-sub" id="pageSub">Business overview</div>
-        </div>
-        <div class="row" style="flex:0 0 auto">
-          <button id="exportBtn" class="btn soft hidden">Export CSV</button>
-          <button id="addBtn" class="btn primary hidden">+ New record</button>
-        </div>
-      </div>
-      <div id="notice" aria-live="polite"></div>
-      <div id="content"></div>
-      <footer>SIMCHA LOGISTICS · Confidential staff workspace</footer>
-    </main>
-  </div>
-</section>
+    const msg = document.getElementById("msg");
+    const btn = document.getElementById("btn");
 
-<div id="modal" class="hidden">
-  <div class="dialog">
-    <div class="dialoghead">
-      <h2 id="modalTitle" style="margin:0;font-size:18px">New record</h2>
-      <button id="close" class="btn soft">Close</button>
-    </div>
-    <div class="notice" id="modalNotice">Enter accurate operational information.</div>
-    <form id="recordForm">
-      <div id="fields" class="grid"></div>
-      <div id="attachSection" class="span2 hidden" style="margin-top:10px">
-        <label>Attachments (PDF / JPEG)</label>
-        <input type="file" id="fileInput" accept="image/jpeg,application/pdf" multiple>
-        <div id="fileList" class="muted" style="margin-top:6px"></div>
-      </div>
-      <div class="dialogfoot">
-        <button type="button" id="cancel" class="btn soft">Cancel</button>
-        <button type="button" id="requestApprovalBtn" class="btn gold hidden">Request approval</button>
-        <button id="save" class="btn primary" type="submit">Save record</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<script>
-"use strict";
-
-// ========== CONFIG ==========
-const SUPABASE_URL = "https://wkjfynozznwfnaqggxzx.supabase.co";
-const SUPABASE_KEY = "sb_publishable_0dyxqqfLydSPjDSfE85Eew_g2KmaBpy";
-
-let db;
-try {
-  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-} catch (e) {
-  document.getElementById("loginMsg").className = "error";
-  document.getElementById("loginMsg").textContent = "Failed to load Supabase library. Check internet connection.";
-  throw e;
-}
-
-// ========== MODULES ==========
-const MODULES = [
-  {id:"trips", name:"Trips", group:"Operations", desc:"Trip planning, dispatch, journey status and delivery"},
-  {id:"delivery_proofs", name:"Delivery proofs", group:"Operations", desc:"Proof of delivery and recipient confirmation"},
-  {id:"events", name:"Journey events", group:"Operations", desc:"Journey milestones, delays, incidents and updates"},
-  {id:"fleet", name:"Fleet", group:"Operations", desc:"Vehicles, trailers, inspections and maintenance"},
-  {id:"costs", name:"Costs & fuel", group:"Finance", desc:"Fuel, repairs, tolls, allowances and operating expenses"},
-  {id:"books", name:"Accounts register", group:"Finance", desc:"Journal references and accounting records"},
-  {id:"customers", name:"Customers", group:"Directory", desc:"Customer contacts and commercial terms"},
-  {id:"suppliers", name:"Suppliers", group:"Directory", desc:"Supplier contacts, services and payment terms"},
-  {id:"approvals", name:"Approvals", group:"Governance", desc:"Pending requests and decision register"},
-  {id:"people", name:"Employees", group:"People", desc:"Employee and driver records"},
-  {id:"payroll", name:"Payroll", group:"People", desc:"Payroll register"},
-  {id:"advances", name:"Staff advances", group:"People", desc:"Advances, deductions and repayments"},
-  {id:"documents", name:"Documents", group:"Administration", desc:"Company, vehicle and staff document register"},
-  {id:"archives", name:"Archives", group:"Administration", desc:"Archived records register"},
-  {id:"settings", name:"Settings", group:"Administration", desc:"Operational settings and reference registers"}
-];
-
-const ACCESS = {
-  "Super Admin": MODULES.map(m => m.id),
-  "Management": ["trips","delivery_proofs","events","fleet","costs","customers","suppliers","approvals","people","payroll","advances","books","documents","archives","settings"],
-  "Secretary": ["trips","delivery_proofs","events","customers","documents","approvals"],
-  "Accountant": ["trips","costs","approvals","customers","suppliers","people","payroll","advances","books","documents","archives"],
-  "Fleet Officer": ["trips","events","fleet","costs","documents","approvals"],
-  "Driver": ["trips","delivery_proofs","events"]
-};
-
-const FIELDS = {
-  trips: [["trip_date","Trip date","date",true],["customer","Customer","text",true],["origin","Origin","text",true],["destination","Destination","text",true],["cargo","Cargo","text",true],["quantity","Quantity","number",false],["vehicle","Vehicle reg","text",true],["trailer","Trailer reg","text",false],["driver","Driver","text",true],["rate","Freight (TZS)","number",false],["expected_delivery","Expected delivery","date",false],["status","Status","select",true,["New","Pending Approval","Approved","Dispatched","In Transit","Delivered","Invoiced","Paid","Cancelled"]],["notes","Notes","textarea",false]],
-  delivery_proofs: [["trip_reference","Trip reference","text",true],["recipient","Recipient","text",true],["delivery_date","Delivery date","date",true],["condition","Condition","select",true,["Good","Damaged","Short delivery","Rejected","Other"]],["notes","Remarks","textarea",false]],
-  events: [["trip_reference","Trip reference","text",true],["event_time","Date & time","datetime-local",true],["event_type","Type","select",true,["Departure","Checkpoint","Delay","Breakdown","Accident / incident","Arrival","Loading","Offloading","Other"]],["location","Location","text",true],["notes","Details","textarea",true]],
-  fleet: [["registration","Registration","text",true],["asset_type","Type","select",true,["Truck","Trailer","Other"]],["make_model","Make / model","text",false],["status","Status","select",true,["Available","On Trip","Under Maintenance","Out of Service"]],["notes","Notes","textarea",false]],
-  costs: [["cost_date","Date","date",true],["trip_reference","Trip reference","text",false],["cost_type","Category","select",true,["Fuel","Repairs","Tyres","Tolls","Loading / offloading","Crew allowance","Accommodation","Fines","Insurance","Other"]],["amount","Amount (TZS)","number",true],["notes","Details","textarea",false]],
-  customers: [["title","Name","text",true],["contact_person","Contact","text",false],["phone","Phone","tel",false],["email","Email","email",false],["notes","Notes","textarea",false]],
-  suppliers: [["title","Name","text",true],["contact_person","Contact","text",false],["phone","Phone","tel",false],["service","Services","text",false],["notes","Notes","textarea",false]],
-  people: [["full_name","Full name","text",true],["role_title","Job title","text",true],["phone","Phone","tel",false],["employment_status","Status","select",true,["Active","On Leave","Suspended","Exited"]],["notes","Notes","textarea",false]],
-  payroll: [["period","Period","month",true],["employee","Employee","text",true],["basic_pay","Basic pay","number",true],["net_pay","Net pay","number",true],["payment_status","Status","select",true,["Prepared","Pending Approval","Approved","Paid"]],["notes","Notes","textarea",false]],
-  advances: [["employee","Employee","text",true],["advance_date","Date","date",true],["amount","Amount","number",true],["reason","Reason","text",true],["status","Status","select",true,["Outstanding","Partly Repaid","Repaid","Written Off"]],["notes","Notes","textarea",false]],
-  books: [["transaction_date","Date","date",true],["account_code","Account code","text",true],["account_name","Account name","text",true],["entry_type","Type","select",true,["Debit","Credit"]],["amount","Amount","number",true],["notes","Narration","textarea",false]],
-  documents: [["document_type","Type","select",true,["Vehicle insurance","Vehicle inspection","Driving licence","Staff contract","Customer contract","Supplier contract","Tax document","Receipt","Delivery note","Other"]],["holder","Related to","text",true],["status","Status","select",true,["Valid","Due Soon","Expired","Pending"]],["notes","Notes","textarea",false]],
-  archives: [["original_module","Original section","text",true],["original_reference","Reference","text",true],["archive_date","Archive date","date",true],["reason","Reason","textarea",false]],
-  settings: [["setting_group","Group","text",true],["setting_value","Value","textarea",true],["notes","Notes","textarea",false]]
-};
-
-const COMMON = [["title","Title","text",true],["status","Status","select",true,["New","Pending","Approved","Completed","Cancelled"]],["notes","Notes","textarea",false]];
-
-// ========== STATE ==========
-let user = null;
-let profile = null;
-let moduleNow = "dashboard";
-let rows = [];
-let editing = null;
-let pendingFiles = [];
-
-// ========== HELPERS ==========
-const $ = id => document.getElementById(id);
-const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = v => (v === null || v === undefined || v === "") ? "—" : (typeof v === "number" ? v.toLocaleString("en-US") : String(v));
-const money = v => (v == null || v === "") ? "—" : Number(v).toLocaleString("en-US") + " TZS";
-
-function msg(text, kind = "success") {
-  const n = $("notice");
-  if (!n) return;
-  n.className = kind;
-  n.textContent = text;
-  clearTimeout(n._t);
-  n._t = setTimeout(() => { n.className = ""; n.textContent = ""; }, 6000);
-}
-
-function permitted() {
-  return ACCESS[profile?.role] || [];
-}
-
-function moduleById(id) {
-  return MODULES.find(m => m.id === id);
-}
-
-function statusTag(s) {
-  if (!s) return "";
-  const l = String(s).toLowerCase();
-  let cls = "";
-  if (["approved","delivered","completed","paid","good","valid","active","available"].some(x => l.includes(x))) cls = "good";
-  else if (["pending","awaiting","in progress","in transit","dispatched"].some(x => l.includes(x))) cls = "warn";
-  else if (["cancelled","rejected","expired","overdue","damaged"].some(x => l.includes(x))) cls = "bad";
-  else if (["locked","approval"].some(x => l.includes(x))) cls = "lock";
-  return `<span class="tag \( {cls}"> \){esc(s)}</span>`;
-}
-
-// ========== LOGIN ==========
-async function getProfile() {
-  const { data, error } = await db.rpc("get_staff_context");
-  if (error) throw new Error(error.message || "Failed to load staff profile");
-  if (!data) throw new Error("No staff profile found for this account");
-  if (data.active !== true) throw new Error("This staff account is not active");
-  profile = data;
-}
-
-function showApp() {
-  $("login").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  $("staffName").textContent = profile.full_name || user.email;
-  $("staffRole").textContent = profile.role || "—";
-  buildNav();
-  openModule("dashboard");
-}
-
-async function handleLogin(e) {
-  e.preventDefault();
-  const msgEl = $("loginMsg");
-  const btn = $("loginBtn");
-
-  msgEl.className = "muted";
-  msgEl.textContent = "Signing in…";
-  btn.disabled = true;
-
-  try {
-    const email = $("email").value.trim();
-    const password = $("password").value;
-
-    if (!email || !password) {
-      throw new Error("Please enter email and password");
+    function show(text, type) {
+      msg.className = type;
+      msg.textContent = text;
+      msg.style.display = "block";
     }
 
-    const { data, error } = await db.auth.signInWithPassword({ email, password });
-
-    if (error) throw new Error(error.message);
-    if (!data?.user) throw new Error("No user returned from authentication");
-
-    user = data.user;
-    await getProfile();
-
-    // optional audit
-    try {
-      await db.from("audit_events").insert({
-        user_id: user.id,
-        action: "LOGIN",
-        details: { email: user.email }
-      });
-    } catch (_) {}
-
-    showApp();
-  } catch (err) {
-    console.error("Login error:", err);
-    msgEl.className = "error";
-    msgEl.textContent = err.message || "Sign-in failed";
-    try { await db.auth.signOut(); } catch (_) {}
-    user = null;
-    profile = null;
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-// ========== NAV ==========
-function buildNav() {
-  const nav = $("nav");
-  const allowed = permitted();
-
-  const groups = {};
-  allowed.forEach(id => {
-    const m = moduleById(id);
-    if (!m) return;
-    if (!groups[m.group]) groups[m.group] = [];
-    groups[m.group].push(m);
-  });
-
-  let html = `<button class="nav-item active" data-id="dashboard">Dashboard</button>`;
-
-  Object.entries(groups).forEach(([group, mods]) => {
-    html += `
-      <div class="nav-group" data-group="${esc(group)}">
-        <button class="nav-group-header" type="button">
-          <span>\( {esc(group)} \){group === "Governance" ? '<span class="badge hidden" id="navPending">0</span>' : ""}</span>
-          <span>›</span>
-        </button>
-        <div class="nav-group-body">
-          \( {mods.map(m => `<button class="nav-sub" data-id=" \){m.id}">${esc(m.name)}</button>`).join("")}
-        </div>
-      </div>`;
-  });
-
-  nav.innerHTML = html;
-
-  nav.querySelectorAll("[data-id]").forEach(btn => {
-    btn.onclick = () => openModule(btn.dataset.id);
-  });
-
-  nav.querySelectorAll(".nav-group-header").forEach(btn => {
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      const group = btn.closest(".nav-group");
-      const open = group.classList.contains("open");
-      nav.querySelectorAll(".nav-group").forEach(g => g.classList.remove("open"));
-      if (!open) group.classList.add("open");
-    };
-  });
-}
-
-function setActiveNav(id) {
-  document.querySelectorAll("#nav [data-id]").forEach(el => {
-    el.classList.toggle("active", el.dataset.id === id);
-  });
-  if (id !== "dashboard") {
-    const m = moduleById(id);
-    if (m) {
-      document.querySelectorAll(".nav-group").forEach(g => {
-        g.classList.toggle("open", g.dataset.group === m.group);
-      });
-    }
-  }
-}
-
-// ========== MODULES ==========
-async function openModule(id) {
-  moduleNow = id;
-  setActiveNav(id);
-  $("sidebar").classList.remove("open");
-
-  $("content").innerHTML = `<div class="panel"><p class="muted">Loading…</p></div>`;
-
-  const isDash = id === "dashboard";
-  $("addBtn").classList.toggle("hidden", isDash || id === "approvals");
-  $("exportBtn").classList.toggle("hidden", isDash || id === "approvals");
-
-  if (isDash) {
-    $("pageTitle").textContent = "Dashboard";
-    $("pageSub").textContent = "Live operational snapshot";
-    await renderDashboard();
-    return;
-  }
-
-  const m = moduleById(id);
-  if (!m || !permitted().includes(id)) {
-    msg("You do not have permission for this section", "error");
-    return;
-  }
-
-  $("pageTitle").textContent = m.name;
-  $("pageSub").textContent = m.desc;
-
-  if (id === "approvals") await renderApprovals();
-  else await loadRows();
-}
-
-async function renderDashboard() {
-  try {
-    let dash = {};
-    try {
-      const res = await db.rpc("simcha_dashboard");
-      dash = res.data || {};
-    } catch (_) {}
-
-    const counts = await Promise.all(
-      permitted().map(async id => ({ id, count: await countFor(id) }))
-    );
-    const total = counts.reduce((s, x) => s + x.count, 0);
-    const pending = dash.pending_approvals || 0;
-
-    if ($("navPending")) {
-      $("navPending").textContent = pending;
-      $("navPending").classList.toggle("hidden", !pending);
-    }
-
-    let html = `<div class="cards">
-      <div class="card"><span>Records</span><strong>${total}</strong></div>
-      <div class="card"><span>Pending approvals</span><strong style="color:\( {pending ? '#b91c1c' : 'inherit'}"> \){pending}</strong></div>`;
-
-    if (dash.cash != null) {
-      html += `
-        <div class="card"><span>Cash</span><strong>${money(dash.cash)}</strong></div>
-        <div class="card"><span>Receivables</span><strong>${money(dash.receivables)}</strong></div>
-        <div class="card"><span>Payables</span><strong>${money(dash.payables)}</strong></div>
-        <div class="card"><span>Revenue</span><strong>${money(dash.revenue)}</strong></div>`;
-    }
-    html += `</div>`;
-
-    html += `<div class="panel"><h3>Quick access</h3><div class="row">`;
-    counts.forEach(c => {
-      html += `<button class="btn soft" data-open="\( {c.id}"> \){esc(moduleById(c.id).name)} · ${c.count}</button>`;
-    });
-    html += `</div></div>`;
-
-    $("content").innerHTML = html;
-    $("content").querySelectorAll("[data-open]").forEach(b => {
-      b.onclick = () => openModule(b.dataset.open);
-    });
-  } catch (e) {
-    $("content").innerHTML = `<div class="panel error">Dashboard error: ${esc(e.message)}</div>`;
-  }
-}
-
-async function countFor(id) {
-  try {
-    const { count } = await db.from("app_records").select("id", { count: "exact", head: true }).eq("collection", id);
-    return count || 0;
-  } catch {
-    return 0;
-  }
-}
-
-async function loadRows() {
-  try {
-    const { data, error } = await db.from("app_records")
-      .select("id,collection,record_id,data,created_at")
-      .eq("collection", moduleNow)
-      .order("created_at", { ascending: false })
-      .limit(500);
-
-    if (error) throw error;
-    rows = data || [];
-    renderRows();
-  } catch (e) {
-    $("content").innerHTML = `<div class="panel error">Load failed: ${esc(e.message)}</div>`;
-  }
-}
-
-function renderRows() {
-  if (!rows.length) {
-    $("content").innerHTML = `<div class="panel"><h3>No records yet</h3><p class="muted">Click + New record to create the first one.</p></div>`;
-    return;
-  }
-
-  const defs = FIELDS[moduleNow] || COMMON;
-  const cols = defs.filter(f => f[0] !== "notes").slice(0, 5);
-
-  let html = `<div class="panel">
-    <div class="toolbar">
-      <input id="search" placeholder="Search…">
-      <span class="muted">${rows.length} records</span>
-    </div>
-    <div class="tablewrap"><table>
-      <thead><tr>\( {cols.map(f => `<th> \){esc(f[1])}</th>`).join("")}<th>Status</th><th>Actions</th></tr></thead>
-      <tbody>`;
-
-  rows.forEach(r => {
-    const d = r.data || {};
-    const st = d.status || d.payment_status || d.approval_status || "";
-    html += `<tr data-search="${esc(Object.values(d).join(" ").toLowerCase())}">
-      \( {cols.map(f => `<td> \){esc(fmt(d[f[0]]))}</td>`).join("")}
-      <td>${statusTag(st)}</td>
-      <td><div class="actions">
-        <button class="mini" data-edit="${r.id}">Open</button>
-        \( {profile.role === "Super Admin" || profile.role === "Management" ? `<button class="mini gold" data-req=" \){r.id}">Request approval</button>` : ""}
-      </div></td></tr>`;
-  });
-
-  html += `</tbody></table></div></div>`;
-  $("content").innerHTML = html;
-
-  $("search").oninput = () => {
-    const q = $("search").value.toLowerCase();
-    document.querySelectorAll("#content tbody tr").forEach(tr => {
-      tr.hidden = !tr.dataset.search.includes(q);
-    });
-  };
-
-  $("content").querySelectorAll("[data-edit]").forEach(b => {
-    b.onclick = () => openForm(rows.find(r => r.id === b.dataset.edit));
-  });
-  $("content").querySelectorAll("[data-req]").forEach(b => {
-    b.onclick = () => quickRequestApproval(b.dataset.req);
-  });
-}
-
-async function renderApprovals() {
-  try {
-    const { data, error } = await db.from("simcha_approvals")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(100);
-
-    if (error) throw error;
-    const list = data || [];
-    const pending = list.filter(a => a.status === "Pending");
-
-    let html = `<div class="cards">
-      <div class="card"><span>Pending</span><strong style="color:#b91c1c">${pending.length}</strong></div>
-      <div class="card"><span>Total</span><strong>${list.length}</strong></div>
-    </div>`;
-
-    if (!list.length) {
-      html += `<div class="panel"><p class="muted">No approval requests yet.</p></div>`;
-      $("content").innerHTML = html;
-      return;
-    }
-
-    html += `<div class="panel"><div class="tablewrap"><table>
-      <thead><tr><th>Type</th><th>Collection</th><th>Amount</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
-      <tbody>`;
-
-    list.forEach(a => {
-      html += `<tr>
-        <td><strong>${esc(a.request_type)}</strong></td>
-        <td>${esc(a.collection_name)}</td>
-        <td>${a.amount != null ? money(a.amount) : "—"}</td>
-        <td>${esc(a.reason || "")}</td>
-        <td>${statusTag(a.status)}</td>
-        <td>${a.status === "Pending" ? `
-          <button class="mini" style="background:#dcfce7;color:#166534" data-decide="${a.id}" data-dec="Approved">Approve</button>
-          <button class="mini danger" data-decide="${a.id}" data-dec="Rejected">Reject</button>` : "—"}</td>
-      </tr>`;
-    });
-    html += `</tbody></table></div></div>`;
-    $("content").innerHTML = html;
-
-    $("content").querySelectorAll("[data-decide]").forEach(b => {
-      b.onclick = async () => {
-        const reason = b.dataset.dec === "Approved" ? null : prompt("Reason:");
-        if (b.dataset.dec !== "Approved" && !reason) return;
-        try {
-          const { error } = await db.rpc("simcha_decide", {
-            p_id: b.dataset.decide,
-            p_decision: b.dataset.dec,
-            p_reason: reason
-          });
-          if (error) throw error;
-          msg("Decision saved");
-          renderApprovals();
-        } catch (e) {
-          msg(e.message, "error");
-        }
-      };
-    });
-  } catch (e) {
-    \( ("content").innerHTML = `<div class="panel error"> \){esc(e.message)}</div>`;
-  }
-}
-
-// ========== FORMS ==========
-function fieldHTML(f, d = {}) {
-  const [key, label, type, required, opts] = f;
-  const value = d[key] ?? "";
-  const req = required ? "required" : "";
-  if (type === "textarea") {
-    return `<div class="span2"><label>\( {esc(label)} \){required ? " *" : ""}</label><textarea name="${key}" \( {req}> \){esc(value)}</textarea></div>`;
-  }
-  if (type === "select") {
-    return `<div><label>\( {esc(label)} \){required ? " *" : ""}</label>
-      <select name="${key}" ${req}><option value="">Select…</option>
-      ${(opts || []).map(o => `<option \( {value === o ? "selected" : ""}> \){esc(o)}</option>`).join("")}
-      </select></div>`;
-  }
-  return `<div><label>\( {esc(label)} \){required ? " *" : ""}</label>
-    <input name="\( {key}" type=" \){type}" value="${esc(value)}" ${req} ${type === "number" ? 'min="0" step="any"' : ""}></div>`;
-}
-
-function openForm(record = null) {
-  editing = record;
-  const defs = FIELDS[moduleNow] || COMMON;
-  const d = record?.data || {};
-  $("modalTitle").textContent = (record ? "Edit " : "New ") + (moduleById(moduleNow)?.name || "Record");
-  $("fields").innerHTML = defs.map(f => fieldHTML(f, d)).join("");
-  $("attachSection").classList.toggle("hidden", !["costs","documents","delivery_proofs"].includes(moduleNow));
-  pendingFiles = [];
-  $("fileInput").value = "";
-  $("fileList").textContent = "";
-  $("requestApprovalBtn").classList.toggle("hidden", !record || profile.role === "Driver");
-  $("modal").classList.remove("hidden");
-}
-
-function closeForm() {
-  $("modal").classList.add("hidden");
-  editing = null;
-}
-
-async function saveForm(e) {
-  e.preventDefault();
-  const btn = $("save");
-  btn.disabled = true;
-  btn.textContent = "Saving…";
-
-  const form = new FormData($("recordForm"));
-  const data = {};
-  for (const [k, v] of form.entries()) {
-    const el = $("recordForm").elements.namedItem(k);
-    data[k] = el?.type === "number" ? (v === "" ? null : Number(v)) : String(v).trim();
-  }
-  if (!data.title) {
-    data.title = data.full_name || data.registration || data.customer || data.employee || data.document_type || "Record";
-  }
-
-  try {
-    let recordId = editing?.record_id;
-    if (editing) {
-      const { error } = await db.from("app_records")
-        .update({ data, updated_by: user.id })
-        .eq("id", editing.id);
-      if (error) throw error;
+    // Check if Supabase library loaded
+    if (!window.supabase) {
+      show("ERROR: Supabase library failed to load. Check your internet connection.", "error");
     } else {
-      recordId = crypto.randomUUID();
-      const { error } = await db.from("app_records").insert({
-        collection: moduleNow,
-        record_id: recordId,
-        data,
-        created_by: user.id,
-        updated_by: user.id
-      });
-      if (error) throw error;
+      show("Supabase loaded. Ready to login.", "info");
     }
-    closeForm();
-    msg("Record saved");
-    await loadRows();
-  } catch (err) {
-    msg("Save failed: " + err.message, "error");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Save record";
-  }
-}
 
-async function quickRequestApproval(rowId) {
-  const r = rows.find(x => x.id === rowId);
-  if (!r) return;
-  const type = prompt("Request type:", "Job approval");
-  if (!type) return;
-  const reason = prompt("Reason:");
-  if (!reason) return;
-  const amount = Number(prompt("Amount (TZS):", r.data?.amount || 0) || 0);
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  try {
-    const { error } = await db.rpc("simcha_request_approval", {
-      p_collection: moduleNow,
-      p_record: r.record_id,
-      p_type: type,
-      p_amount: amount,
-      p_reason: reason
+    document.getElementById("form").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      show("Signing in...", "info");
+      btn.disabled = true;
+
+      try {
+        // 1. Authenticate
+        const { data, error } = await db.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+        if (error) {
+          throw new Error("Auth error: " + error.message);
+        }
+
+        if (!data.user) {
+          throw new Error("No user returned");
+        }
+
+        show("Login successful! User ID: " + data.user.id.substring(0,8) + "... Now checking staff profile...", "info");
+
+        // 2. Get staff profile
+        const { data: profile, error: profileError } = await db.rpc("get_staff_context");
+
+        if (profileError) {
+          throw new Error("Profile error: " + profileError.message);
+        }
+
+        if (!profile) {
+          throw new Error("No staff profile found for this account");
+        }
+
+        if (profile.active !== true) {
+          throw new Error("Staff account is not active");
+        }
+
+        // Success
+        show("SUCCESS!\nName: " + (profile.full_name || "—") + "\nRole: " + (profile.role || "—"), "success");
+
+        // Optional: redirect or show next step
+        // You can later put the full app here
+
+      } catch (err) {
+        console.error(err);
+        show(err.message || "Unknown error", "error");
+      } finally {
+        btn.disabled = false;
+      }
     });
-    if (error) throw error;
-    msg("Approval request submitted");
-  } catch (e) {
-    msg(e.message, "error");
-  }
-}
-
-function exportCSV() {
-  if (!rows.length) return msg("No records", "error");
-  const keys = [...new Set(rows.flatMap(r => Object.keys(r.data || {})))];
-  const csv = [
-    ["record_id", "created_at", ...keys],
-    ...rows.map(r => [r.record_id, r.created_at, ...keys.map(k => r.data?.[k] ?? "")])
-  ].map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
-
-  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `simcha-\( {moduleNow}- \){new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
-}
-
-// ========== EVENTS ==========
-$("loginForm").addEventListener("submit", handleLogin);
-$("addBtn").onclick = () => openForm();
-$("exportBtn").onclick = exportCSV;
-$("recordForm").onsubmit = saveForm;
-$("close").onclick = closeForm;
-$("cancel").onclick = closeForm;
-$("logout").onclick = async () => {
-  await db.auth.signOut();
-  user = null;
-  profile = null;
-  $("app").classList.add("hidden");
-  $("login").classList.remove("hidden");
-  $("password").value = "";
-};
-$("requestApprovalBtn").onclick = () => { if (editing) quickRequestApproval(editing.id); };
-$("fileInput").onchange = e => {
-  pendingFiles = Array.from(e.target.files || []);
-  $("fileList").textContent = pendingFiles.map(f => f.name).join(", ");
-};
-$("modal").addEventListener("click", e => { if (e.target === $("modal")) closeForm(); });
-$("menuToggle").onclick = () => $("sidebar").classList.toggle("open");
-
-// Auto login if session exists
-(async () => {
-  try {
-    const { data } = await db.auth.getSession();
-    if (data?.session) {
-      user = data.session.user;
-      await getProfile();
-      showApp();
-    }
-  } catch (e) {
-    console.warn("Auto-login skipped:", e.message);
-  }
-})();
-</script>
+  </script>
 </body>
 </html>
