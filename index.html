@@ -34,6 +34,20 @@ input[disabled],select[disabled],textarea[disabled]{background:#f8f9fb;color:var
 textarea{min-height:84px;resize:vertical}
 input[type="number"]{-moz-appearance:textfield}
 input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* ===== PASSWORD FIELD WITH EYE ===== */
+.password-wrap{position:relative}
+.password-wrap input{padding-right:46px}
+.eye-btn{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  background:transparent;border:0;padding:8px;border-radius:6px;
+  color:var(--muted);display:flex;align-items:center;justify-content:center;
+  transition:background .12s,color .12s;line-height:0;
+}
+.eye-btn:hover{background:var(--line2);color:var(--navy)}
+.eye-btn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.eye-btn svg{display:block}
+
 .btn{border:0;border-radius:var(--radius-sm);padding:10px 16px;font-weight:600;transition:background .15s,transform .1s;white-space:nowrap}
 .btn:active{transform:scale(.97)}
 .primary{background:var(--blue);color:#fff}
@@ -192,7 +206,19 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
    <label>Email address</label>
    <input id="email" type="email" autocomplete="username" required placeholder="staff@example.com">
    <label>Password</label>
-   <input id="password" type="password" autocomplete="current-password" required>
+   <div class="password-wrap">
+     <input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+     <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password" title="Show password">
+       <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+         <circle cx="12" cy="12" r="3"/>
+       </svg>
+       <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
+         <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+         <line x1="1" y1="1" x2="23" y2="23"/>
+       </svg>
+     </button>
+   </div>
    <button class="btn primary full" style="margin-top:16px" type="submit">Sign in</button>
   </form>
   <div id="loginMsg" aria-live="polite"></div>
@@ -371,6 +397,19 @@ function openDrawer(){$("aside").classList.add("open");$("drawerOverlay").classL
 function closeDrawer(){$("aside").classList.remove("open");$("drawerOverlay").classList.remove("show")}
 $("menuBtn").onclick=openDrawer;$("drawerOverlay").onclick=closeDrawer;
 
+/* ===== PASSWORD VISIBILITY TOGGLE ===== */
+$("togglePassword").onclick=()=>{
+  const pw=$("password");
+  const btn=$("togglePassword");
+  const show=pw.type==="password";
+  pw.type=show?"text":"password";
+  btn.querySelector(".eye-open").style.display=show?"none":"block";
+  btn.querySelector(".eye-closed").style.display=show?"block":"none";
+  btn.setAttribute("aria-label",show?"Hide password":"Show password");
+  btn.setAttribute("title",show?"Hide password":"Show password");
+  pw.focus();
+};
+
 async function initDriverContext(){
   if(!isDriver()){driverContext=null;return}
   const me=(profile.full_name||"").toLowerCase().trim();
@@ -398,7 +437,7 @@ async function showApp(){
 async function getProfile(){
   const{data,error}=await db.rpc("get_staff_context");
   if(error)throw error;
-  if(!data||data.active!==true)throw Error("No active staff profile is linked to this account.");
+  if(!data||data.active!==true)throw Error("No active staff profile is linked to this account. Contact your administrator.");
   profile=data;
 }
 
@@ -672,8 +711,7 @@ async function loadReports(){
 }
 
 async function renderReportBody(tab,from,to){
-  const body=$("reportBody");
-  if(!body)return;
+  const body=$("reportBody");if(!body)return;
   body.innerHTML='<div class="panel" style="text-align:center">Loading…</div>';
   try{
     const f=from||new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
@@ -682,24 +720,17 @@ async function renderReportBody(tab,from,to){
     if(tab==="pnl"){
       const{data,error}=await db.rpc("simcha_profit_loss",{p_from:f,p_to:t});
       if(error)throw error;
-      const d=data||{};
-      const np=parseFloat(d.net_profit)||0;
-      const cls=np>=0?"good":"bad";
+      const d=data||{};const np=parseFloat(d.net_profit)||0;const cls=np>=0?"good":"bad";
       let html=`<div class="panel"><h3>Profit &amp; Loss</h3><p class="muted">Period: ${esc(f)} → ${esc(t)}</p>`;
       html+=`<div class="pnl-line"><span>Transport revenue</span><span class="val">${fmtCurr(d.revenue||0)}</span></div>`;
       html+=`<div class="pnl-line"><span>Other income</span><span class="val">${fmtCurr(d.other_income||0)}</span></div>`;
       html+=`<div class="pnl-line subtotal"><span>Total income</span><span class="val">${fmtCurr(d.total_income||0)}</span></div>`;
       html+=`<div class="pnl-line"><span><strong>Direct costs</strong></span><span class="val">(${fmtCurr(d.direct_costs||0)})</span></div>`;
-      (d.direct_cost_detail||[]).forEach(x=>{
-        html+=`<div class="pnl-line" style="padding-left:20px"><span>${esc(x.name)}</span><span class="val">${fmtCurr(x.amount)}</span></div>`;
-      });
+      (d.direct_cost_detail||[]).forEach(x=>{html+=`<div class="pnl-line" style="padding-left:20px"><span>${esc(x.name)}</span><span class="val">${fmtCurr(x.amount)}</span></div>`});
       html+=`<div class="pnl-line subtotal"><span>Gross profit</span><span class="val ${(parseFloat(d.gross_profit)||0)>=0?"good":"bad"}">${fmtCurr(d.gross_profit||0)}</span></div>`;
       html+=`<div class="pnl-line"><span><strong>Operating expenses</strong></span><span class="val">(${fmtCurr(d.operating_expenses||0)})</span></div>`;
-      (d.operating_detail||[]).forEach(x=>{
-        html+=`<div class="pnl-line" style="padding-left:20px"><span>${esc(x.name)}</span><span class="val">${fmtCurr(x.amount)}</span></div>`;
-      });
-      html+=`<div class="pnl-line total"><span>NET PROFIT</span><span class="val ${cls}">${fmtCurr(np)}</span></div>`;
-      html+=`</div>`;
+      (d.operating_detail||[]).forEach(x=>{html+=`<div class="pnl-line" style="padding-left:20px"><span>${esc(x.name)}</span><span class="val">${fmtCurr(x.amount)}</span></div>`});
+      html+=`<div class="pnl-line total"><span>NET PROFIT</span><span class="val ${cls}">${fmtCurr(np)}</span></div></div>`;
       body.innerHTML=html;
     }
     else if(tab==="bs"){
@@ -717,8 +748,7 @@ async function renderReportBody(tab,from,to){
       (d.equity||[]).forEach(x=>{html+=`<div class="pnl-line"><span>${esc(x.name)}</span><span class="val">${fmtCurr(x.balance)}</span></div>`});
       html+=`<div class="pnl-line"><span>Retained earnings</span><span class="val">${fmtCurr(d.retained_earnings||0)}</span></div>`;
       html+=`<div class="pnl-line subtotal"><span>Total Equity</span><span class="val">${fmtCurr(d.total_equity||0)}</span></div>`;
-      html+=`<div class="pnl-line total"><span>${d.balanced?"✓ BALANCED":"⚠ OUT OF BALANCE"}</span><span class="val ${d.balanced?"good":"bad"}">${fmtCurr((d.total_liabilities||0)+(d.total_equity||0))}</span></div>`;
-      html+=`</div>`;
+      html+=`<div class="pnl-line total"><span>${d.balanced?"✓ BALANCED":"⚠ OUT OF BALANCE"}</span><span class="val ${d.balanced?"good":"bad"}">${fmtCurr((d.total_liabilities||0)+(d.total_equity||0))}</span></div></div>`;
       body.innerHTML=html;
     }
     else if(tab==="cf"){
@@ -730,8 +760,7 @@ async function renderReportBody(tab,from,to){
       html+=`<div class="pnl-line"><span>Inflows</span><span class="val good">+${fmtCurr(d.inflows||0)}</span></div>`;
       html+=`<div class="pnl-line"><span>Outflows</span><span class="val bad">−${fmtCurr(d.outflows||0)}</span></div>`;
       html+=`<div class="pnl-line subtotal"><span>Net change</span><span class="val ${(parseFloat(d.net_change)||0)>=0?"good":"bad"}">${fmtCurr(d.net_change||0)}</span></div>`;
-      html+=`<div class="pnl-line total"><span>CLOSING BALANCE</span><span class="val">${fmtCurr(d.closing||0)}</span></div>`;
-      html+=`</div>`;
+      html+=`<div class="pnl-line total"><span>CLOSING BALANCE</span><span class="val">${fmtCurr(d.closing||0)}</span></div></div>`;
       body.innerHTML=html;
     }
     else if(tab==="tb"){
@@ -768,10 +797,8 @@ async function renderReportBody(tab,from,to){
         </div>
         <div id="ledgerResult"></div></div>`;
       $("ledgerLoad").onclick=async()=>{
-        const acct=$("ledgerAcct").value.trim();
-        if(!acct)return;
-        const result=$("ledgerResult");
-        result.innerHTML='<p class="muted">Loading…</p>';
+        const acct=$("ledgerAcct").value.trim();if(!acct)return;
+        const result=$("ledgerResult");result.innerHTML='<p class="muted">Loading…</p>';
         const{data,error}=await db.rpc("simcha_account_ledger",{p_account:acct,p_from:f,p_to:t});
         if(error){result.innerHTML=`<p class="error">${esc(error.message)}</p>`;return}
         const d=data||{};
@@ -1291,6 +1318,9 @@ function exportCSV(){
 async function signOut(){
   await db.auth.signOut();user=null;profile=null;lookupCache={};driverContext=null;analysisData=null;
   $("app").classList.add("hidden");$("login").classList.remove("hidden");$("password").value="";closeDrawer();
+  $("password").type="password";
+  $("togglePassword").querySelector(".eye-open").style.display="block";
+  $("togglePassword").querySelector(".eye-closed").style.display="none";
 }
 
 $("loginForm").onsubmit=async e=>{
