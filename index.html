@@ -136,7 +136,6 @@ aside::-webkit-scrollbar-thumb{background:#d0d5dd;border-radius:3px}
   width:3px;height:16px;background:var(--blue);border-radius:2px;
 }
 
-/* dashboard item stands alone */
 .nav-dash{
   display:block;width:100%;text-align:left;border:0;background:transparent;
   padding:9px 10px;border-radius:var(--radius-sm);color:#344054;
@@ -275,15 +274,12 @@ td strong{color:var(--ink);font-weight:700}
 .calc-preview strong{color:var(--blue);font-weight:800}
 
 /* ===== EMPTY STATE ===== */
-.empty{
-  text-align:center;padding:48px 20px;color:var(--muted);
-}
+.empty{text-align:center;padding:48px 20px;color:var(--muted)}
 .empty h3{color:var(--navy);font-size:16px;margin:0 0 6px}
 
 /* ===== MOBILE DRAWER ===== */
 #drawerOverlay{
-  display:none;position:fixed;inset:0;background:rgba(16,24,40,.5);
-  z-index:20;
+  display:none;position:fixed;inset:0;background:rgba(16,24,40,.5);z-index:20;
 }
 #drawerOverlay.show{display:block}
 
@@ -307,7 +303,6 @@ td strong{color:var(--ink);font-weight:700}
   .grid{grid-template-columns:1fr}
   .span2{grid-column:auto}
 
-  /* ===== TABLE → CARD VIEW (no horizontal scroll) ===== */
   .tablewrap{overflow-x:visible;border:0;background:transparent}
   table{min-width:0}
   thead{display:none}
@@ -348,10 +343,9 @@ td strong{color:var(--ink);font-weight:700}
 </head>
 <body>
 
-<!-- ===== LOGIN ===== -->
 <section id="login">
  <div class="loginbox">
-  <div class="brand">SIMCHA LOGISTICS<small>TRANSPORT & SUPPLY CHAIN OPERATIONS</small></div>
+  <div class="brand">SIMCHA LOGISTICS<small>TRANSPORT &amp; SUPPLY CHAIN OPERATIONS</small></div>
   <h2 style="text-align:center;margin:28px 0 8px;font-size:17px;color:var(--navy)">Staff sign in</h2>
   <p class="muted" style="text-align:center;margin:0 0 20px">Authorised staff accounts only.</p>
   <form id="loginForm">
@@ -365,7 +359,6 @@ td strong{color:var(--ink);font-weight:700}
  </div>
 </section>
 
-<!-- ===== APP ===== -->
 <section id="app" class="hidden">
 <header>
   <button id="menuBtn" class="menu-btn" aria-label="Menu">☰</button>
@@ -395,7 +388,6 @@ td strong{color:var(--ink);font-weight:700}
 </div>
 </section>
 
-<!-- ===== MODAL ===== -->
 <div id="modal" class="hidden">
   <div class="dialog">
     <div class="dialoghead">
@@ -555,6 +547,12 @@ let formMode="record";
 let approvalContext=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(v){
+  if(v===null||v===undefined||v==="")return"—";
+  const n=typeof v==="number"?v:(/^-?\d+(\.\d+)?$/.test(String(v).trim())?Number(v):NaN);
+  if(isFinite(n))return n.toLocaleString("en-US");
+  return String(v);
+}
 
 function msg(t,kind="success"){const n=$("notice");n.className=kind;n.textContent=t;setTimeout(()=>{n.className="";n.textContent=""},6500)}
 function permitted(){return ACCESS[profile?.role]||[]}
@@ -596,18 +594,17 @@ async function getProfile(){
   profile=data;
 }
 
-/* ===== NAVIGATION (grouped, collapsible) ===== */
+/* ===== NAVIGATION ===== */
 function buildNav(){
   const nav=$("nav");
   nav.innerHTML="";
   const permittedSet=new Set(permitted());
 
-  // Dashboard standalone
   const dash=document.createElement("button");
   dash.className="nav-dash";
   dash.dataset.id="dashboard";
   dash.textContent="Dashboard";
-  dash.onclick=()=>openModule("dashboard");
+  dash.onclick=()=>{closeDrawer();openModule("dashboard")};
   nav.appendChild(dash);
 
   NAV_GROUPS.forEach(group=>{
@@ -621,9 +618,7 @@ function buildNav(){
     const toggle=document.createElement("button");
     toggle.className="group-toggle";
     toggle.innerHTML=`<span>${esc(group.label)}</span><span class="chev">▾</span>`;
-    toggle.onclick=()=>{
-      groupEl.classList.toggle("collapsed");
-    };
+    toggle.onclick=()=>{groupEl.classList.toggle("collapsed")};
 
     const itemsEl=document.createElement("div");
     itemsEl.className="group-items";
@@ -646,7 +641,6 @@ function highlightNav(){
   document.querySelectorAll("#nav button[data-id]").forEach(b=>{
     b.classList.toggle("active",b.dataset.id===moduleNow);
   });
-  // Auto-expand the group containing the active module
   const activeBtn=document.querySelector(`#nav .group-items button[data-id="${moduleNow}"]`);
   if(activeBtn){
     const grp=activeBtn.closest(".navgroup");
@@ -728,7 +722,6 @@ function fieldHTML(f,d={},lookupData={}){
 
   if(source&&lookupData[source]){
     const options=lookupData[source];
-    // For long lists (trips) use datalist; for bounded lists use select
     if(source==="trips"){
       const listId="dl_"+key;
       const optsHtml=options.map(o=>
@@ -737,7 +730,6 @@ function fieldHTML(f,d={},lookupData={}){
         <input name="${key}" list="${listId}" value="${esc(value)}" ${req} autocomplete="off" data-lookup="${esc(lookupKey)}" placeholder="Start typing…">
         <datalist id="${listId}">${optsHtml}</datalist></div>`;
     }
-    // Select dropdown
     const optsHtml=options.map(o=>
       `<option value="${esc(o.value)}" ${String(value)===String(o.value)?"selected":""}>${esc(o.label||o.value)}</option>`).join("");
     return `<div><label>${esc(label)}${required?" *":""}</label>
@@ -779,7 +771,6 @@ async function openForm(record=null,prefill=null){
 
   attachFormHandlers(defs,lookupData);
 
-  // Trigger autofill for pre-populated lookups
   defs.forEach(f=>{
     const lk=moduleNow+"."+f[0];
     if(LOOKUPS[lk]){
@@ -829,7 +820,6 @@ function updateCalcPreview(){
 function attachFormHandlers(defs,lookupData){
   const form=$("recordForm");
 
-  // Lookup change → autofill
   defs.forEach(f=>{
     const lk=moduleNow+"."+f[0];
     if(!LOOKUPS[lk])return;
@@ -839,7 +829,6 @@ function attachFormHandlers(defs,lookupData){
     el.addEventListener("blur",()=>runAutofill(lk,el.value,lookupData));
   });
 
-  // Auto-calc inputs
   const rules=AUTO_CALC[moduleNow];
   if(rules){
     const inputNames=new Set();
@@ -862,7 +851,6 @@ function attachFormHandlers(defs,lookupData){
     });
   }
 
-  // Any input change → update calc preview
   form.querySelectorAll("input,select,textarea").forEach(el=>{
     el.addEventListener("input",updateCalcPreview);
   });
@@ -1105,7 +1093,7 @@ async function dashboard(){
 
     if(fin.cash!==undefined){
       html+=`<div class="panel"><h3>Financial snapshot</h3><div class="cards">
-        <div class="card"><span>Cash & Bank</span><strong>${fmt(fin.cash)}</strong></div>
+        <div class="card"><span>Cash &amp; Bank</span><strong>${fmt(fin.cash)}</strong></div>
         <div class="card"><span>Receivables</span><strong>${fmt(fin.receivables||0)}</strong></div>
         <div class="card"><span>Payables</span><strong>${fmt(fin.payables||0)}</strong></div>
         <div class="card"><span>Revenue</span><strong>${fmt(fin.revenue||0)}</strong></div>
