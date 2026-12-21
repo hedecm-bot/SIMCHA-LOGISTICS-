@@ -3,68 +3,449 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b46">
+<meta name="theme-color" content="#0f2a44">
 <title>SIMCHA LOGISTICS | Operations</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#102b46;--blue:#1769aa;--gold:#e5ae42;--bg:#f3f6fa;--ink:#182230;--muted:#667085;--line:#e4e7ec;--green:#16834a;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
-#login{min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#102b46,#1769aa)}.loginbox{background:white;width:min(100%,410px);padding:28px;border-radius:17px;box-shadow:0 18px 55px #0003}.brand{font-size:25px;font-weight:900;letter-spacing:1px;color:var(--navy);text-align:center}.brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:7px}
-label{display:block;font-size:12px;font-weight:700;color:#344054;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:11px;background:white;color:var(--ink)}textarea{min-height:82px;resize:vertical}input[list]{background-image:linear-gradient(45deg,transparent 50%,#667085 50%),linear-gradient(135deg,#667085 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
-.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700}.primary{background:var(--blue);color:white}.soft{background:#eaf1f8;color:var(--navy)}.danger{background:#fee4e2;color:var(--red)}.full{width:100%}.muted{color:var(--muted);font-size:12px}.error{color:var(--red);background:#fff0ee;padding:10px;border-radius:8px;margin-top:10px}.success{color:#067647;background:#ecfdf3;padding:10px;border-radius:8px;margin-top:10px}
-header{background:var(--navy);color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:17px;letter-spacing:.6px}header small{display:block;color:#c8d7e5;font-size:11px;margin-top:4px}.user{text-align:right;font-size:12px}
-.shell{display:flex;min-height:calc(100dvh - 54px)}aside{width:225px;flex-shrink:0;background:white;border-right:1px solid var(--line);padding:12px}nav button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:7px;color:#344054;margin:2px 0}nav button.active,nav button:hover{background:#eaf2fa;color:var(--blue);font-weight:bold}.navgroup{font-size:10px;text-transform:uppercase;color:#98a2b3;font-weight:bold;padding:12px 9px 4px}
-main{padding:18px;width:100%;max-width:1600px;margin:auto}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}h1{font-size:23px;color:var(--navy);margin:0}h2{font-size:19px;color:var(--navy);margin:0 0 14px}h3{font-size:15px;color:var(--navy);margin:0 0 12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px;margin:12px 0}.card,.panel{background:white;border:1px solid var(--line);border-radius:11px;padding:15px}.card span{font-size:12px;color:var(--muted)}.card strong{display:block;font-size:24px;color:var(--navy);margin-top:7px}.panel{margin:13px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .btn{flex:0 0 auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.span2{grid-column:1/-1}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select{max-width:230px;margin:0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:10px;border-bottom:1px solid #eaecf0;vertical-align:top;font-size:12px}th{background:#f8fafc;color:#475467;position:sticky;top:0}td strong{color:#182230}.tag{display:inline-block;padding:4px 7px;border-radius:20px;background:#eef2f6;font-size:10px}.tag.good{background:#dcfae6;color:#067647}.tag.warn{background:#fef0c7;color:#93370d}.tag.bad{background:#fee4e2;color:#b42318}.actions{display:flex;gap:5px;flex-wrap:wrap}.mini{border:0;background:#eaf2fa;color:#175cd3;padding:6px 8px;border-radius:6px;font-size:11px;font-weight:bold}.mini.warn{background:#fef0c7;color:#93370d}.mini.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
-#modal{position:fixed;inset:0;background:#10182899;z-index:10;display:grid;place-items:center;padding:12px}.dialog{background:white;width:min(100%,720px);max-height:94dvh;overflow:auto;border-radius:13px;padding:18px}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:10px}.dialogfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}.notice{padding:10px;border-radius:8px;background:#fffaeb;color:#93370d;font-size:12px;margin:10px 0}footer{text-align:center;color:#98a2b3;font-size:10px;padding:20px}
-.hint{font-size:11px;color:var(--muted);margin-top:4px}
-@media(max-width:760px){.shell{display:block}aside{width:100%;padding:6px;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto;gap:3px}nav button{white-space:nowrap;width:auto;flex-shrink:0;padding:9px}main{padding:12px}header{position:static}.grid{grid-template-columns:1fr}.span2{grid-column:auto}.user{font-size:11px}}
+:root{
+  --navy:#0f2a44;--navy2:#1a3a5c;--blue:#1769aa;--blue2:#1e7fc4;
+  --gold:#e5ae42;--bg:#f4f6f9;--surface:#ffffff;--ink:#182230;
+  --muted:#667085;--line:#e6e9ef;--line2:#f0f2f6;
+  --green:#0d8a4e;--green-bg:#e7f7ee;--red:#b42318;--red-bg:#fdecea;
+  --amber:#b54708;--amber-bg:#fef3e6;
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+  --shadow-lg:0 12px 32px rgba(16,24,40,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* ===== LOGIN ===== */
+#login{
+  min-height:100dvh;display:grid;place-items:center;padding:20px;
+  background:linear-gradient(150deg,#0f2a44 0%,#1769aa 100%);
+}
+.loginbox{
+  background:var(--surface);width:min(100%,420px);padding:32px;
+  border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.25);
+}
+.brand{font-size:24px;font-weight:900;letter-spacing:1.2px;color:var(--navy);text-align:center}
+.brand small{display:block;font-size:10px;letter-spacing:2.5px;color:var(--muted);margin-top:8px;font-weight:600}
+
+/* ===== FORM ELEMENTS ===== */
+label{display:block;font-size:12px;font-weight:600;color:#344054;margin:12px 0 5px}
+input,select,textarea{
+  width:100%;border:1px solid #d0d5dd;border-radius:var(--radius-sm);
+  padding:10px 12px;background:var(--surface);color:var(--ink);
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,105,170,.12);
+}
+input[disabled],select[disabled],textarea[disabled]{background:#f8f9fb;color:var(--muted);cursor:not-allowed}
+textarea{min-height:84px;resize:vertical}
+input[type="number"]{-moz-appearance:textfield}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+.btn{
+  border:0;border-radius:var(--radius-sm);padding:10px 16px;font-weight:600;
+  transition:background .15s,transform .1s;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.primary{background:var(--blue);color:#fff}
+.primary:hover{background:var(--blue2)}
+.soft{background:#eaf1f8;color:var(--navy)}
+.soft:hover{background:#dde9f5}
+.danger{background:var(--red-bg);color:var(--red)}
+.full{width:100%}
+.muted{color:var(--muted);font-size:12px}
+.error{color:var(--red);background:var(--red-bg);padding:10px 12px;border-radius:var(--radius-sm);margin-top:10px;font-size:13px}
+.success{color:var(--green);background:var(--green-bg);padding:10px 12px;border-radius:var(--radius-sm);margin-top:10px;font-size:13px}
+
+/* ===== APP SHELL ===== */
+#app{min-height:100dvh;display:flex;flex-direction:column}
+
+header{
+  background:var(--navy);color:#fff;padding:0 16px;height:56px;
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+  box-shadow:0 1px 0 rgba(255,255,255,.06);
+}
+.menu-btn{
+  display:none;background:transparent;border:0;color:#fff;font-size:22px;
+  padding:6px 10px;border-radius:6px;line-height:1;
+}
+.menu-btn:hover{background:rgba(255,255,255,.1)}
+.header-brand{font-size:16px;font-weight:800;letter-spacing:.8px}
+.header-brand small{display:block;color:#a9c2d9;font-size:10px;letter-spacing:1.5px;margin-top:2px;font-weight:600}
+.header-spacer{flex:1}
+.user{text-align:right;font-size:12px;line-height:1.3}
+.user b{display:block;font-weight:600}
+.user small{color:#a9c2d9;font-size:11px}
+#logout{background:rgba(255,255,255,.12);color:#fff;padding:6px 12px;font-size:12px;margin-left:10px}
+#logout:hover{background:rgba(255,255,255,.2)}
+
+.shell{display:flex;flex:1;min-height:0}
+
+/* ===== SIDEBAR ===== */
+aside{
+  width:240px;flex-shrink:0;background:var(--surface);
+  border-right:1px solid var(--line);padding:12px 10px;
+  overflow-y:auto;overscroll-behavior:contain;
+  transition:transform .25s ease;
+}
+aside::-webkit-scrollbar{width:6px}
+aside::-webkit-scrollbar-thumb{background:#d0d5dd;border-radius:3px}
+
+.navgroup{margin-bottom:2px}
+.group-toggle{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;border:0;background:transparent;padding:9px 10px;
+  border-radius:var(--radius-sm);color:#475467;font-weight:700;
+  font-size:11px;text-transform:uppercase;letter-spacing:.6px;
+}
+.group-toggle:hover{background:var(--line2);color:var(--navy)}
+.group-toggle .chev{
+  font-size:10px;transition:transform .2s;color:#98a2b3;
+  display:inline-block;margin-left:6px;
+}
+.navgroup.collapsed .chev{transform:rotate(-90deg)}
+.navgroup.collapsed .group-items{display:none}
+
+.group-items{overflow:hidden}
+.group-items button{
+  display:block;width:100%;text-align:left;border:0;background:transparent;
+  padding:8px 10px 8px 22px;border-radius:var(--radius-sm);
+  color:#344054;font-size:13px;margin:1px 0;
+  position:relative;transition:background .12s,color .12s;
+}
+.group-items button:hover{background:var(--line2);color:var(--navy)}
+.group-items button.active{
+  background:#e8f1fa;color:var(--blue);font-weight:700;
+}
+.group-items button.active::before{
+  content:"";position:absolute;left:8px;top:50%;transform:translateY(-50%);
+  width:3px;height:16px;background:var(--blue);border-radius:2px;
+}
+
+/* dashboard item stands alone */
+.nav-dash{
+  display:block;width:100%;text-align:left;border:0;background:transparent;
+  padding:9px 10px;border-radius:var(--radius-sm);color:#344054;
+  font-weight:600;font-size:13px;margin-bottom:6px;
+}
+.nav-dash:hover{background:var(--line2);color:var(--navy)}
+.nav-dash.active{background:#e8f1fa;color:var(--blue)}
+
+/* ===== MAIN ===== */
+main{flex:1;min-width:0;padding:20px 24px 40px;max-width:1500px;margin:0 auto;width:100%}
+
+.heading{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:16px;flex-wrap:wrap;margin-bottom:16px;
+}
+.heading h1{font-size:22px;color:var(--navy);margin:0;font-weight:800;letter-spacing:-.3px}
+.heading .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.heading-actions{display:flex;gap:8px;flex-shrink:0}
+
+/* ===== SUB-TABS ===== */
+#subTabs{
+  display:flex;gap:4px;margin-bottom:16px;overflow-x:auto;
+  padding-bottom:2px;scrollbar-width:none;
+}
+#subTabs::-webkit-scrollbar{display:none}
+.tab{
+  border:0;background:transparent;padding:8px 14px;border-radius:var(--radius-sm);
+  color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap;
+  transition:background .12s,color .12s;
+}
+.tab:hover{background:var(--line2);color:var(--navy)}
+.tab.active{background:var(--navy);color:#fff}
+
+/* ===== CARDS & PANELS ===== */
+.cards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;margin:14px 0;
+}
+.card,.panel{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);
+}
+.card span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.card strong{display:block;font-size:22px;color:var(--navy);margin-top:8px;font-weight:800}
+.panel{margin:14px 0}
+.panel h3{font-size:15px;color:var(--navy);margin:0 0 12px;font-weight:700}
+
+/* ===== STATS BAR ===== */
+.stats-bar{
+  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;
+}
+.stat{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:10px 14px;flex:1;min-width:120px;
+  box-shadow:var(--shadow);
+}
+.stat span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.stat strong{display:block;font-size:16px;color:var(--navy);margin-top:3px;font-weight:800}
+
+/* ===== TOOLBAR ===== */
+.toolbar{
+  display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center;
+}
+.toolbar input,.toolbar select{
+  max-width:220px;margin:0;padding:8px 10px;font-size:13px;
+}
+.toolbar .muted{margin-left:auto}
+
+/* ===== TABLES (desktop) ===== */
+.tablewrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line2);vertical-align:top;font-size:13px}
+th{
+  background:#f8fafc;color:#475467;font-weight:700;font-size:11px;
+  text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0;z-index:1;
+}
+tbody tr:hover{background:#fafbfc}
+tbody tr:last-child td{border-bottom:none}
+td strong{color:var(--ink);font-weight:700}
+
+.tag{
+  display:inline-block;padding:3px 8px;border-radius:20px;
+  background:#eef2f6;font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.3px;
+}
+.tag.good{background:var(--green-bg);color:var(--green)}
+.tag.warn{background:var(--amber-bg);color:var(--amber)}
+.tag.bad{background:var(--red-bg);color:var(--red)}
+
+.actions{display:flex;gap:4px;flex-wrap:wrap}
+.mini{
+  border:0;background:#eaf2fa;color:#175cd3;padding:5px 9px;
+  border-radius:6px;font-size:11px;font-weight:700;
+  transition:background .12s;
+}
+.mini:hover{background:#dde9f5}
+.mini.warn{background:var(--amber-bg);color:var(--amber)}
+.mini.warn:hover{background:#fde5cc}
+.mini.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.mini.ghost:hover{background:var(--line2)}
+.mini.del{background:var(--red-bg);color:var(--red)}
+.mini.del:hover{background:#fbd9d6}
+
+/* ===== MODAL ===== */
+#modal{
+  position:fixed;inset:0;background:rgba(16,24,40,.6);z-index:30;
+  display:grid;place-items:center;padding:16px;backdrop-filter:blur(2px);
+}
+.dialog{
+  background:var(--surface);width:min(100%,720px);max-height:92dvh;
+  overflow-y:auto;border-radius:16px;padding:22px;box-shadow:var(--shadow-lg);
+}
+.dialoghead{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:4px;
+}
+.dialoghead h2{font-size:18px;color:var(--navy);margin:0;font-weight:800}
+.notice{
+  padding:10px 12px;border-radius:var(--radius-sm);
+  background:var(--amber-bg);color:var(--amber);font-size:12px;
+  margin:10px 0;line-height:1.5;
+}
+.dialogfoot{
+  display:flex;gap:8px;justify-content:flex-end;margin-top:18px;
+  padding-top:16px;border-top:1px solid var(--line2);
+}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.span2{grid-column:1/-1}
+
+.calc-preview{
+  background:#eaf2fa;border:1px solid #d0e0f0;border-radius:var(--radius-sm);
+  padding:12px 14px;margin:14px 0 0;font-size:13px;color:var(--navy);
+  text-align:center;line-height:1.6;
+}
+.calc-preview strong{color:var(--blue);font-weight:800}
+
+/* ===== EMPTY STATE ===== */
+.empty{
+  text-align:center;padding:48px 20px;color:var(--muted);
+}
+.empty h3{color:var(--navy);font-size:16px;margin:0 0 6px}
+
+/* ===== MOBILE DRAWER ===== */
+#drawerOverlay{
+  display:none;position:fixed;inset:0;background:rgba(16,24,40,.5);
+  z-index:20;
+}
+#drawerOverlay.show{display:block}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media(max-width:820px){
+  .menu-btn{display:block}
+  .header-brand{font-size:14px}
+  .header-brand small{display:none}
+  .user small{display:none}
+  #logout{padding:5px 10px;font-size:11px;margin-left:6px}
+
+  aside{
+    position:fixed;top:0;left:0;bottom:0;width:270px;
+    transform:translateX(-100%);z-index:25;
+    box-shadow:var(--shadow-lg);border-right:0;
+  }
+  aside.open{transform:translateX(0)}
+
+  main{padding:16px 14px 32px}
+  .heading h1{font-size:19px}
+  .grid{grid-template-columns:1fr}
+  .span2{grid-column:auto}
+
+  /* ===== TABLE → CARD VIEW (no horizontal scroll) ===== */
+  .tablewrap{overflow-x:visible;border:0;background:transparent}
+  table{min-width:0}
+  thead{display:none}
+  tbody{display:block}
+  tr{
+    display:block;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px;margin-bottom:10px;box-shadow:var(--shadow);
+  }
+  td{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    border:none;padding:6px 0;font-size:13px;gap:12px;
+  }
+  td::before{
+    content:attr(data-label);
+    font-weight:700;color:var(--muted);font-size:10px;
+    text-transform:uppercase;letter-spacing:.4px;
+    flex-shrink:0;padding-top:2px;
+  }
+  td:last-child{
+    border-top:1px solid var(--line2);
+    padding-top:10px;margin-top:6px;
+  }
+  td:last-child::before{display:none}
+  .actions{width:100%}
+  .mini{flex:1;text-align:center;padding:8px 6px}
+
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar input,.toolbar select{max-width:none;width:100%}
+  .toolbar .muted{margin-left:0}
+  .heading-actions{width:100%}
+  .heading-actions .btn{flex:1}
+
+  .stat{min-width:calc(50% - 5px);flex:1 1 calc(50% - 5px)}
+  .card strong{font-size:19px}
+}
 </style>
 </head>
 <body>
+
+<!-- ===== LOGIN ===== -->
 <section id="login">
  <div class="loginbox">
   <div class="brand">SIMCHA LOGISTICS<small>TRANSPORT & SUPPLY CHAIN OPERATIONS</small></div>
-  <h2 style="text-align:center;margin-top:28px">Staff sign in</h2>
-  <p class="muted" style="text-align:center">Authorised staff accounts only. Contact your administrator if you need access.</p>
+  <h2 style="text-align:center;margin:28px 0 8px;font-size:17px;color:var(--navy)">Staff sign in</h2>
+  <p class="muted" style="text-align:center;margin:0 0 20px">Authorised staff accounts only.</p>
   <form id="loginForm">
-   <label>Email address</label><input id="email" type="email" autocomplete="username" required placeholder="staff@example.com">
-   <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
-   <button class="btn primary full" style="margin-top:12px" type="submit">Sign in</button>
-  </form><div id="loginMsg" aria-live="polite"></div>
+   <label>Email address</label>
+   <input id="email" type="email" autocomplete="username" required placeholder="staff@example.com">
+   <label>Password</label>
+   <input id="password" type="password" autocomplete="current-password" required>
+   <button class="btn primary full" style="margin-top:16px" type="submit">Sign in</button>
+  </form>
+  <div id="loginMsg" aria-live="polite"></div>
  </div>
 </section>
+
+<!-- ===== APP ===== -->
 <section id="app" class="hidden">
-<header><div><b>SIMCHA LOGISTICS</b><small>Operations Management System</small></div><div class="user"><span id="staffName"></span><small id="staffRole"></small><button id="logout" class="btn soft" style="padding:6px 9px;margin-top:5px">Sign out</button></div></header>
-<div class="shell"><aside><nav id="nav"></nav></aside><main>
- <div class="heading"><div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="pageSub">Business overview</div></div><div class="row" style="flex:0 0 auto"><button id="exportBtn" class="btn soft hidden">Export CSV</button><button id="addBtn" class="btn primary hidden">+ New record</button></div></div>
- <div id="notice" aria-live="polite"></div><div id="content"></div><footer>SIMCHA LOGISTICS · Confidential staff workspace</footer>
-</main></div></section>
-<div id="modal" class="hidden"><div class="dialog"><div class="dialoghead"><h2 id="modalTitle">New record</h2><button id="close" class="btn soft">Close</button></div><div class="notice" id="modalNotice">Enter accurate operational information. Financial and approval actions must follow company authorisation procedures.</div><form id="recordForm"><div id="fields" class="grid"></div><div class="dialogfoot"><button type="button" id="cancel" class="btn soft">Cancel</button><button id="save" class="btn primary" type="submit">Save record</button></div></form></div></div>
+<header>
+  <button id="menuBtn" class="menu-btn" aria-label="Menu">☰</button>
+  <div class="header-brand">SIMCHA LOGISTICS<small>Operations Management System</small></div>
+  <div class="header-spacer"></div>
+  <div class="user"><b id="staffName"></b><small id="staffRole"></small></div>
+  <button id="logout">Sign out</button>
+</header>
+<div class="shell">
+  <div id="drawerOverlay"></div>
+  <aside id="aside"><nav id="nav"></nav></aside>
+  <main>
+    <div class="heading">
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="sub" id="pageSub">Business overview</div>
+      </div>
+      <div class="heading-actions">
+        <button id="exportBtn" class="btn soft hidden">Export CSV</button>
+        <button id="addBtn" class="btn primary hidden">+ New record</button>
+      </div>
+    </div>
+    <div id="subTabs"></div>
+    <div id="notice" aria-live="polite"></div>
+    <div id="content"></div>
+  </main>
+</div>
+</section>
+
+<!-- ===== MODAL ===== -->
+<div id="modal" class="hidden">
+  <div class="dialog">
+    <div class="dialoghead">
+      <h2 id="modalTitle">New record</h2>
+      <button id="close" class="btn soft" style="padding:6px 12px">Close</button>
+    </div>
+    <div class="notice" id="modalNotice">Enter accurate operational information. Financial and approval actions must follow company authorisation procedures.</div>
+    <form id="recordForm">
+      <div id="fields" class="grid"></div>
+      <div id="calcPreview" class="calc-preview hidden"></div>
+      <div class="dialogfoot">
+        <button type="button" id="cancel" class="btn soft">Cancel</button>
+        <button id="save" class="btn primary" type="submit">Save record</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 "use strict";
 const SUPABASE_URL="https://wkjfynozznwfnaqggxzx.supabase.co";
 const SUPABASE_KEY="sb_publishable_0dyxqqfLydSPjDSfE85Eew_g2KmaBpy";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+/* ===== MODULES & GROUPS ===== */
 const MODULES=[
 ["trips","Trips","Operations","Trip planning, dispatch, journey status and delivery"],
 ["delivery_proofs","Delivery proofs","Operations","Proof of delivery and recipient confirmation"],
 ["events","Journey events","Operations","Journey milestones, delays, incidents and updates"],
 ["fleet","Fleet","Operations","Vehicles, trailers, inspections and maintenance"],
 ["costs","Costs & fuel","Finance","Fuel, repairs, tolls, allowances and operating expenses"],
+["books","Accounts register","Finance","Journal references and accounting records"],
+["approvals","Approvals","Governance","Requests and approval status register"],
 ["customers","Customers","Directory","Customer contacts and commercial terms"],
 ["suppliers","Suppliers","Directory","Supplier contacts, services and payment terms"],
-["approvals","Approvals","Governance","Requests and approval status register"],
 ["people","Employees","People","Employee and driver records"],
 ["payroll","Payroll","People","Payroll register and payment status"],
 ["advances","Staff advances","People","Advances, deductions and repayments"],
-["books","Accounts register","Finance","Journal references and accounting records"],
 ["documents","Documents","Administration","Company, vehicle and staff document register"],
 ["archives","Archives","Administration","Archived records register"],
 ["settings","Settings","Administration","Operational settings and reference registers"]
 ].map(x=>({id:x[0],name:x[1],group:x[2],desc:x[3]}));
+
+const NAV_GROUPS=[
+  {label:"Operations", items:["trips","delivery_proofs","events","fleet"]},
+  {label:"Finance", items:["costs","books","approvals"]},
+  {label:"Directory", items:["customers","suppliers"]},
+  {label:"People", items:["people","payroll","advances"]},
+  {label:"Administration", items:["documents","archives","settings"]}
+];
 
 const ACCESS={
 "Super Admin":MODULES.map(x=>x.id),
@@ -75,6 +456,7 @@ const ACCESS={
 "Driver":["trips","delivery_proofs","events"]
 };
 
+/* ===== FIELD DEFINITIONS ===== */
 const COMMON=[
 ["title","Title / name","text",true],["reference","Reference number","text",false],
 ["status","Status","select",true,["New","Pending","In Progress","Awaiting Approval","Approved","Dispatched","In Transit","Delivered","Completed","Paid","Overdue","Cancelled","Archived"]],
@@ -93,31 +475,21 @@ approvals:[["request_type","Request type","select",true,["Trip dispatch","Expens
 people:[["staff_number","Staff number","text",false],["full_name","Full name","text",true],["role_title","Job title","text",true],["phone","Phone","tel",false],["email","Email","email",false],["employment_status","Employment status","select",true,["Active","On Leave","Suspended","Exited"]],["start_date","Start date","date",false],["salary","Basic salary (TZS)","number",false],["notes","Notes","textarea",false]],
 payroll:[["period","Payroll period (e.g. 2026-12)","month",true],["employee","Employee name / number","text",true],["basic_pay","Basic pay (TZS)","number",true],["allowances","Allowances (TZS)","number",false],["deductions","Deductions (TZS)","number",false],["net_pay","Net pay (TZS)","number",true],["payment_status","Payment status","select",true,["Prepared","Pending Approval","Approved","Paid"]],["payment_date","Payment date","date",false],["notes","Notes","textarea",false]],
 advances:[["employee","Employee name / number","text",true],["advance_date","Advance date","date",true],["amount","Advance amount (TZS)","number",true],["repaid","Amount repaid (TZS)","number",false],["balance","Outstanding balance (TZS)","number",false],["reason","Reason","text",true],["status","Status","select",true,["Outstanding","Partly Repaid","Repaid","Written Off"]],["notes","Notes","textarea",false]],
-books:[["transaction_date","Transaction date","date",true],["account_code","Account code","text",true],["account_name","Account name","text",true],["entry_type","Entry type","select",true,["Debit","Credit"]],["amount","Amount (TZS)","number",true],["source_reference","Source document / trip reference","text",false],["counterparty","Customer / supplier","text",false],["period","Accounting period","month",false],["notes","Narration","textarea",false]],
+books:[["transaction_date","Transaction date","date",true],["account_code","Account code","text",true],["account_name","Account name","text",false],["entry_type","Entry type","select",true,["Debit","Credit"]],["amount","Amount (TZS)","number",true],["source_reference","Source document / trip reference","text",false],["counterparty","Customer / supplier","text",false],["period","Accounting period","month",false],["notes","Narration","textarea",false]],
 documents:[["document_type","Document type","select",true,["Vehicle insurance","Vehicle inspection","Driving licence","Staff contract","Customer contract","Supplier contract","Tax document","Receipt","Delivery note","Other"]],["holder","Related person / vehicle / company","text",true],["document_number","Document number","text",false],["issue_date","Issue date","date",false],["expiry_date","Expiry date","date",false],["file_reference","File reference / URL","text",false],["status","Document status","select",true,["Valid","Due Soon","Expired","Pending"]],["notes","Notes","textarea",false]],
 archives:[["original_module","Original section","text",true],["original_reference","Original record reference","text",true],["archive_date","Archive date","date",true],["reason","Reason for archiving","textarea",false]],
 settings:[["setting_group","Setting group","text",true],["setting_value","Setting value","textarea",true],["effective_date","Effective date","date",false],["notes","Notes","textarea",false]]
 };
 
-// ===== INTEGRATION CONFIG =====
-
-// Map "module.field" to a lookup source (from simcha_options RPC)
+/* ===== INTEGRATION CONFIG ===== */
 const LOOKUPS={
-  "trips.customer":"customers",
-  "trips.vehicle":"fleet_trucks",
-  "trips.trailer":"fleet_trailers",
-  "trips.driver":"drivers",
-  "costs.trip_reference":"trips",
-  "costs.supplier":"suppliers",
-  "events.trip_reference":"trips",
-  "delivery_proofs.trip_reference":"trips",
-  "fleet.assigned_driver":"drivers",
-  "payroll.employee":"employees",
-  "advances.employee":"employees",
+  "trips.customer":"customers","trips.vehicle":"fleet_trucks","trips.trailer":"fleet_trailers","trips.driver":"drivers",
+  "costs.trip_reference":"trips","costs.supplier":"suppliers","costs.vehicle":"fleet_trucks",
+  "events.trip_reference":"trips","delivery_proofs.trip_reference":"trips",
+  "fleet.assigned_driver":"drivers","payroll.employee":"employees","advances.employee":"employees",
   "books.account_code":"accounts"
 };
 
-// Auto-fill rules: when a lookup field changes, fill these target fields from the option's meta
 const AUTOFILL={
   "trips.vehicle":{driver:"assigned_driver",odometer_start:"odometer"},
   "costs.trip_reference":{vehicle:"vehicle"},
@@ -125,15 +497,14 @@ const AUTOFILL={
   "delivery_proofs.trip_reference":{recipient:"customer",quantity_delivered:"quantity",delivery_date:"expected_delivery"}
 };
 
-// Auto-calculation rules: target field is computed from input fields
 const AUTO_CALC={
   costs:[{target:"amount",inputs:["quantity","unit_price"],fn:v=>{
     const q=parseFloat(v.quantity),p=parseFloat(v.unit_price);
-    return(isFinite(q)&&isFinite(p))?(q*p).toFixed(2):"";
+    return(isFinite(q)&&isFinite(p)&&q>0&&p>0)?(q*p).toFixed(2):"";
   }}],
   advances:[{target:"balance",inputs:["amount","repaid"],fn:v=>{
     const a=parseFloat(v.amount),r=parseFloat(v.repaid)||0;
-    return isFinite(a)?(a-r).toFixed(2):"";
+    return isFinite(a)?Math.max(0,a-r).toFixed(2):"";
   }}],
   payroll:[{target:"net_pay",inputs:["basic_pay","allowances","deductions"],fn:v=>{
     const b=parseFloat(v.basic_pay),a=parseFloat(v.allowances)||0,d=parseFloat(v.deductions)||0;
@@ -141,10 +512,27 @@ const AUTO_CALC={
   }}]
 };
 
-// Auto-reference prefix per module
+const CALC_PREVIEW={
+  costs:v=>{
+    const q=parseFloat(v.quantity),p=parseFloat(v.unit_price);
+    if(isFinite(q)&&isFinite(p)&&q>0&&p>0)
+      return `<strong>${fmt(q)} × ${fmt(p)}</strong> = <strong>TZS ${fmt(q*p)}</strong>`;
+    return null;
+  },
+  payroll:v=>{
+    const b=parseFloat(v.basic_pay);if(!isFinite(b))return null;
+    const a=parseFloat(v.allowances)||0,d=parseFloat(v.deductions)||0;
+    return `<strong>TZS ${fmt(b)}</strong> basic + <strong>${fmt(a)}</strong> allowances − <strong>${fmt(d)}</strong> deductions = <strong>TZS ${fmt(b+a-d)}</strong> net pay`;
+  },
+  advances:v=>{
+    const a=parseFloat(v.amount);if(!isFinite(a))return null;
+    const r=parseFloat(v.repaid)||0;
+    return `<strong>TZS ${fmt(a)}</strong> advance − <strong>${fmt(r)}</strong> repaid = <strong>TZS ${fmt(Math.max(0,a-r))}</strong> outstanding`;
+  }
+};
+
 const AUTO_REF={trips:"TRP",costs:"CST",events:"EVT",delivery_proofs:"DOP",documents:"DOC",books:"JNL",advances:"ADV",payroll:"PAY"};
 
-// Default approval request type per module
 const APPROVAL_TYPES={
   trips:"Job approval",costs:"Expense",fleet:"Expense",delivery_proofs:"Record correction",
   events:"Record correction",customers:"Credit",suppliers:"Payment approval",
@@ -152,7 +540,6 @@ const APPROVAL_TYPES={
   books:"Journal adjustment",documents:"Record correction"
 };
 
-// Quick related actions on table rows
 const RELATED_ACTIONS={
   trips:[
     {module:"costs",field:"trip_reference",label:"+Cost"},
@@ -161,7 +548,7 @@ const RELATED_ACTIONS={
   ]
 };
 
-// ===== STATE =====
+/* ===== STATE ===== */
 let user=null,profile=null,moduleNow="dashboard",rows=[],editing=null;
 let lookupCache={};
 let formMode="record";
@@ -175,9 +562,8 @@ function moduleById(id){return MODULES.find(m=>m.id===id)}
 
 function fieldDefs(id){
   const base=FIELDS[id]||COMMON;
-  if(AUTO_REF[id]&&!base.some(f=>f[0]==="reference")){
+  if(AUTO_REF[id]&&!base.some(f=>f[0]==="reference"))
     return[["reference","Reference number","text",true],...base];
-  }
   return base;
 }
 
@@ -189,30 +575,129 @@ function recordAmount(row){
   return 0;
 }
 
-// ===== AUTH / NAV =====
-function showApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("staffName").textContent=profile.full_name||user.email;$("staffRole").textContent=profile.role;buildNav();openModule("dashboard")}
-function buildNav(){const nav=$("nav");nav.innerHTML='<button data-id="dashboard" class="active">Dashboard</button>';let group="";permitted().forEach(id=>{const m=moduleById(id);if(m.group!==group){group=m.group;nav.insertAdjacentHTML("beforeend",`<div class="navgroup">${esc(group)}</div>`)}nav.insertAdjacentHTML("beforeend",`<button data-id="${id}">${esc(m.name)}</button>`)});nav.querySelectorAll("button").forEach(b=>b.onclick=()=>openModule(b.dataset.id))}
-async function getProfile(){const{data,error}=await db.rpc("get_staff_context");if(error)throw error;if(!data||data.active!==true)throw Error("No active staff profile is linked to this account.");profile=data}
+/* ===== DRAWER ===== */
+function openDrawer(){$("aside").classList.add("open");$("drawerOverlay").classList.add("show")}
+function closeDrawer(){$("aside").classList.remove("open");$("drawerOverlay").classList.remove("show")}
+$("menuBtn").onclick=openDrawer;
+$("drawerOverlay").onclick=closeDrawer;
 
-function fmt(v){if(v===null||v===undefined||v==="")return"—";if(typeof v==="number")return v.toLocaleString("en-US");return String(v)}
+/* ===== AUTH ===== */
+function showApp(){
+  $("login").classList.add("hidden");$("app").classList.remove("hidden");
+  $("staffName").textContent=profile.full_name||user.email;
+  $("staffRole").textContent=profile.role;
+  buildNav();openModule("dashboard");
+}
 
-// ===== MODULE LOADING =====
+async function getProfile(){
+  const{data,error}=await db.rpc("get_staff_context");
+  if(error)throw error;
+  if(!data||data.active!==true)throw Error("No active staff profile is linked to this account.");
+  profile=data;
+}
+
+/* ===== NAVIGATION (grouped, collapsible) ===== */
+function buildNav(){
+  const nav=$("nav");
+  nav.innerHTML="";
+  const permittedSet=new Set(permitted());
+
+  // Dashboard standalone
+  const dash=document.createElement("button");
+  dash.className="nav-dash";
+  dash.dataset.id="dashboard";
+  dash.textContent="Dashboard";
+  dash.onclick=()=>openModule("dashboard");
+  nav.appendChild(dash);
+
+  NAV_GROUPS.forEach(group=>{
+    const items=group.items.filter(id=>permittedSet.has(id));
+    if(!items.length)return;
+
+    const groupEl=document.createElement("div");
+    groupEl.className="navgroup";
+    groupEl.dataset.group=group.label;
+
+    const toggle=document.createElement("button");
+    toggle.className="group-toggle";
+    toggle.innerHTML=`<span>${esc(group.label)}</span><span class="chev">▾</span>`;
+    toggle.onclick=()=>{
+      groupEl.classList.toggle("collapsed");
+    };
+
+    const itemsEl=document.createElement("div");
+    itemsEl.className="group-items";
+    items.forEach(id=>{
+      const m=moduleById(id);
+      const btn=document.createElement("button");
+      btn.dataset.id=id;
+      btn.textContent=m.name;
+      btn.onclick=()=>{closeDrawer();openModule(id)};
+      itemsEl.appendChild(btn);
+    });
+
+    groupEl.appendChild(toggle);
+    groupEl.appendChild(itemsEl);
+    nav.appendChild(groupEl);
+  });
+}
+
+function highlightNav(){
+  document.querySelectorAll("#nav button[data-id]").forEach(b=>{
+    b.classList.toggle("active",b.dataset.id===moduleNow);
+  });
+  // Auto-expand the group containing the active module
+  const activeBtn=document.querySelector(`#nav .group-items button[data-id="${moduleNow}"]`);
+  if(activeBtn){
+    const grp=activeBtn.closest(".navgroup");
+    if(grp)grp.classList.remove("collapsed");
+  }
+}
+
+/* ===== SUB-TABS ===== */
+function renderSubTabs(){
+  const tabsEl=$("subTabs");
+  const group=NAV_GROUPS.find(g=>g.items.includes(moduleNow));
+  if(!group||group.items.length<=1){tabsEl.innerHTML="";return}
+  const permittedSet=new Set(permitted());
+  const items=group.items.filter(id=>permittedSet.has(id));
+  if(items.length<=1){tabsEl.innerHTML="";return}
+  tabsEl.innerHTML=items.map(id=>{
+    const m=moduleById(id);
+    return `<button class="tab ${id===moduleNow?"active":""}" data-id="${id}">${esc(m.name)}</button>`;
+  }).join("");
+  tabsEl.querySelectorAll(".tab").forEach(b=>b.onclick=()=>openModule(b.dataset.id));
+}
+
+/* ===== MODULE OPEN ===== */
 async function openModule(id){
   moduleNow=id;
-  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.id===id));
+  highlightNav();
   $("content").innerHTML="";
   const isDash=id==="dashboard";
   $("addBtn").classList.toggle("hidden",isDash);
   $("exportBtn").classList.toggle("hidden",isDash);
-  if(isDash){$("pageTitle").textContent="Dashboard";$("pageSub").textContent="Business overview and operational snapshot";await dashboard();return}
+  $("subTabs").innerHTML="";
+
+  if(isDash){
+    $("pageTitle").textContent="Dashboard";
+    $("pageSub").textContent="Business overview and operational snapshot";
+    await dashboard();return;
+  }
+
   const m=moduleById(id);
-  if(!m||!permitted().includes(id)){msg("You do not have permission to access this section.","error");return}
-  $("pageTitle").textContent=m.name;$("pageSub").textContent=m.desc;
-  $("addBtn").classList.remove("hidden");$("exportBtn").classList.remove("hidden");
+  if(!m||!permitted().includes(id)){
+    msg("You do not have permission to access this section.","error");return;
+  }
+  $("pageTitle").textContent=m.name;
+  $("pageSub").textContent=m.desc;
+  $("addBtn").classList.remove("hidden");
+  $("exportBtn").classList.remove("hidden");
+  renderSubTabs();
   await loadRows();
 }
 
-// ===== LOOKUP LOADING =====
+/* ===== LOOKUPS ===== */
 async function loadLookupSource(source){
   if(lookupCache[source]!==undefined)return lookupCache[source];
   try{
@@ -220,7 +705,7 @@ async function loadLookupSource(source){
     if(error)throw error;
     lookupCache[source]=data||[];
     return lookupCache[source];
-  }catch(e){console.warn("Lookup failed for",source,e.message);lookupCache[source]=[];return[]}
+  }catch(e){console.warn("Lookup failed:",source,e.message);lookupCache[source]=[];return[]}
 }
 
 async function loadLookupsForModule(moduleId,defs){
@@ -233,7 +718,7 @@ async function loadLookupsForModule(moduleId,defs){
   return out;
 }
 
-// ===== FIELD RENDERING =====
+/* ===== FIELD RENDERING ===== */
 function fieldHTML(f,d={},lookupData={}){
   const[key,label,type,required,opts]=f;
   const value=d[key]??"";
@@ -242,26 +727,40 @@ function fieldHTML(f,d={},lookupData={}){
   const source=LOOKUPS[lookupKey];
 
   if(source&&lookupData[source]){
-    const listId="dl_"+key;
-    const options=lookupData[source].map(o=>
-      `<option value="${esc(o.value)}">${esc(o.label||o.value)}</option>`).join("");
+    const options=lookupData[source];
+    // For long lists (trips) use datalist; for bounded lists use select
+    if(source==="trips"){
+      const listId="dl_"+key;
+      const optsHtml=options.map(o=>
+        `<option value="${esc(o.value)}">${esc(o.label||o.value)}</option>`).join("");
+      return `<div><label>${esc(label)}${required?" *":""}</label>
+        <input name="${key}" list="${listId}" value="${esc(value)}" ${req} autocomplete="off" data-lookup="${esc(lookupKey)}" placeholder="Start typing…">
+        <datalist id="${listId}">${optsHtml}</datalist></div>`;
+    }
+    // Select dropdown
+    const optsHtml=options.map(o=>
+      `<option value="${esc(o.value)}" ${String(value)===String(o.value)?"selected":""}>${esc(o.label||o.value)}</option>`).join("");
     return `<div><label>${esc(label)}${required?" *":""}</label>
-      <input name="${key}" list="${listId}" value="${esc(value)}" ${req} autocomplete="off" data-lookup="${esc(lookupKey)}">
-      <datalist id="${listId}">${options}</datalist></div>`;
+      <select name="${key}" ${req} data-lookup="${esc(lookupKey)}">
+        <option value="">Select…</option>${optsHtml}
+      </select></div>`;
   }
-  if(type==="textarea")return `<div class="span2"><label>${esc(label)}${required?" *":""}</label><textarea name="${key}" ${req}>${esc(value)}</textarea></div>`;
-  if(type==="select")return `<div><label>${esc(label)}${required?" *":""}</label><select name="${key}" ${req}><option value="">Select…</option>${opts.map(o=>`<option ${value===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
+  if(type==="textarea")
+    return `<div class="span2"><label>${esc(label)}${required?" *":""}</label><textarea name="${key}" ${req}>${esc(value)}</textarea></div>`;
+  if(type==="select")
+    return `<div><label>${esc(label)}${required?" *":""}</label><select name="${key}" ${req}><option value="">Select…</option>${opts.map(o=>`<option ${value===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
   return `<div><label>${esc(label)}${required?" *":""}</label><input name="${key}" type="${type}" value="${esc(value)}" ${req} ${type==="number"?'min="0" step="any"':""}></div>`;
 }
 
-// ===== FORM OPEN / SAVE =====
+/* ===== FORM ===== */
 async function openForm(record=null,prefill=null){
   editing=record||null;
   formMode="record";
   $("modalNotice").textContent="Enter accurate operational information. Financial and approval actions must follow company authorisation procedures.";
   $("save").textContent="Save record";
+  $("calcPreview").classList.add("hidden");
   const defs=fieldDefs(moduleNow);
-  $("fields").innerHTML='<div class="panel">Loading fields and reference data…</div>';
+  $("fields").innerHTML='<div class="panel span2" style="text-align:center">Loading fields and reference data…</div>';
   $("modalTitle").textContent=record?"Edit "+moduleById(moduleNow).name:"New "+moduleById(moduleNow).name;
   $("modal").classList.remove("hidden");
   $("modal").dataset.ready="0";
@@ -271,7 +770,6 @@ async function openForm(record=null,prefill=null){
   let d=record?.data?{...record.data}:{};
   if(prefill)d={...d,...prefill};
 
-  // Auto-generate reference for new records
   if(!record&&AUTO_REF[moduleNow]&&!d.reference){
     try{const{data:ref}=await db.rpc("simcha_next_reference",{p_collection:moduleNow});if(ref)d.reference=ref}catch(e){}
   }
@@ -281,7 +779,7 @@ async function openForm(record=null,prefill=null){
 
   attachFormHandlers(defs,lookupData);
 
-  // Trigger autofill for any pre-populated lookup values
+  // Trigger autofill for pre-populated lookups
   defs.forEach(f=>{
     const lk=moduleNow+"."+f[0];
     if(LOOKUPS[lk]){
@@ -289,7 +787,7 @@ async function openForm(record=null,prefill=null){
       if(el&&el.value)runAutofill(lk,el.value,lookupData);
     }
   });
-  runAllAutoCalc(defs,lookupData);
+  updateCalcPreview();
 }
 
 async function runAutofill(lookupKey,value,lookupData){
@@ -303,27 +801,34 @@ async function runAutofill(lookupKey,value,lookupData){
   for(const[target,sourceKey]of Object.entries(rules)){
     const targetEl=$("recordForm").elements.namedItem(target);
     if(!targetEl)continue;
-    if(targetEl.value)continue; // don't overwrite user input
+    if(targetEl.value)continue;
     const v=opt.meta[sourceKey];
     if(v!==undefined&&v!==null&&v!==""){targetEl.value=v}
   }
+  updateCalcPreview();
 }
 
-function runAllAutoCalc(defs,lookupData){
-  const rules=AUTO_CALC[moduleNow];
-  if(!rules)return;
+function updateCalcPreview(){
+  const preview=$("calcPreview");
+  if(!preview)return;
+  const rules=CALC_PREVIEW[moduleNow];
+  if(!rules){preview.classList.add("hidden");return}
   const values={};
-  defs.forEach(f=>{const el=$("recordForm").elements.namedItem(f[0]);if(el)values[f[0]]=el.value});
-  rules.forEach(r=>{
-    const targetEl=$("recordForm").elements.namedItem(r.target);
-    if(!targetEl)return;
-    const computed=r.fn(values);
-    if(computed!==""&&computed!=null)targetEl.value=computed;
+  $("recordForm").querySelectorAll("input,select,textarea").forEach(el=>{
+    if(el.name)values[el.name]=el.value;
   });
+  const result=rules(values);
+  if(result){
+    preview.innerHTML=result;
+    preview.classList.remove("hidden");
+  }else{
+    preview.classList.add("hidden");
+  }
 }
 
 function attachFormHandlers(defs,lookupData){
   const form=$("recordForm");
+
   // Lookup change → autofill
   defs.forEach(f=>{
     const lk=moduleNow+"."+f[0];
@@ -333,6 +838,7 @@ function attachFormHandlers(defs,lookupData){
     el.addEventListener("change",()=>runAutofill(lk,el.value,lookupData));
     el.addEventListener("blur",()=>runAutofill(lk,el.value,lookupData));
   });
+
   // Auto-calc inputs
   const rules=AUTO_CALC[moduleNow];
   if(rules){
@@ -351,9 +857,15 @@ function attachFormHandlers(defs,lookupData){
           const computed=r.fn(values);
           if(computed!==""&&computed!=null)targetEl.value=computed;
         });
+        updateCalcPreview();
       });
     });
   }
+
+  // Any input change → update calc preview
+  form.querySelectorAll("input,select,textarea").forEach(el=>{
+    el.addEventListener("input",updateCalcPreview);
+  });
 }
 
 function closeForm(){$("modal").classList.add("hidden");editing=null;approvalContext=null;formMode="record";$("recordForm").onsubmit=saveForm}
@@ -386,13 +898,14 @@ async function saveForm(e){
   finally{btn.disabled=false;btn.textContent="Save record"}
 }
 
-// ===== APPROVAL REQUEST DIALOG =====
+/* ===== APPROVAL DIALOG ===== */
 function openApprovalDialog(row){
   formMode="approval";
   approvalContext={collection:moduleNow,recordId:row.record_id,row};
   $("modalTitle").textContent="Request approval";
   $("modalNotice").textContent="This creates a real approval request. A different authorised approver must decide it. Two-person approval applies to archives, corrections and amounts above the configured threshold.";
   $("save").textContent="Submit request";
+  $("calcPreview").classList.add("hidden");
   $("fields").innerHTML=`
     <div class="span2"><label>Request type *</label>
       <select name="_type" required>
@@ -433,9 +946,62 @@ async function submitApproval(e){
   finally{btn.disabled=false;btn.textContent="Save record"}
 }
 
-// ===== RECORD TABLE =====
+/* ===== MODULE STATS ===== */
+function moduleStats(rows){
+  if(!rows.length)return"";
+  const stats=[];
+  const num=v=>parseFloat(v)||0;
+
+  if(moduleNow==="trips"){
+    const active=rows.filter(r=>["Dispatched","In Transit"].includes(r.data?.status)).length;
+    const pending=rows.filter(r=>r.data?.status==="Pending Approval").length;
+    const completed=rows.filter(r=>["Delivered","Paid"].includes(r.data?.status)).length;
+    stats.push(`<div class="stat"><span>Total</span><strong>${rows.length}</strong></div>`);
+    stats.push(`<div class="stat"><span>Active</span><strong>${active}</strong></div>`);
+    stats.push(`<div class="stat"><span>Pending</span><strong>${pending}</strong></div>`);
+    stats.push(`<div class="stat"><span>Completed</span><strong>${completed}</strong></div>`);
+  }else if(moduleNow==="costs"){
+    const total=rows.reduce((s,r)=>s+num(r.data?.amount),0);
+    const fuel=rows.filter(r=>r.data?.cost_type==="Fuel").reduce((s,r)=>s+num(r.data?.amount),0);
+    stats.push(`<div class="stat"><span>Total costs</span><strong>TZS ${fmt(total)}</strong></div>`);
+    stats.push(`<div class="stat"><span>Fuel</span><strong>TZS ${fmt(fuel)}</strong></div>`);
+    stats.push(`<div class="stat"><span>Records</span><strong>${rows.length}</strong></div>`);
+  }else if(moduleNow==="advances"){
+    const outstanding=rows.filter(r=>["Outstanding","Partly Repaid"].includes(r.data?.status))
+      .reduce((s,r)=>s+num(r.data?.balance),0);
+    const count=rows.filter(r=>["Outstanding","Partly Repaid"].includes(r.data?.status)).length;
+    stats.push(`<div class="stat"><span>Outstanding</span><strong>TZS ${fmt(outstanding)}</strong></div>`);
+    stats.push(`<div class="stat"><span>Open advances</span><strong>${count}</strong></div>`);
+    stats.push(`<div class="stat"><span>Total</span><strong>${rows.length}</strong></div>`);
+  }else if(moduleNow==="payroll"){
+    const total=rows.reduce((s,r)=>s+num(r.data?.net_pay),0);
+    const paid=rows.filter(r=>r.data?.payment_status==="Paid").length;
+    stats.push(`<div class="stat"><span>Total net pay</span><strong>TZS ${fmt(total)}</strong></div>`);
+    stats.push(`<div class="stat"><span>Paid</span><strong>${paid}</strong></div>`);
+    stats.push(`<div class="stat"><span>Records</span><strong>${rows.length}</strong></div>`);
+  }else if(moduleNow==="fleet"){
+    const trucks=rows.filter(r=>r.data?.asset_type==="Truck").length;
+    const trailers=rows.filter(r=>r.data?.asset_type==="Trailer").length;
+    const avail=rows.filter(r=>r.data?.status==="Available").length;
+    stats.push(`<div class="stat"><span>Trucks</span><strong>${trucks}</strong></div>`);
+    stats.push(`<div class="stat"><span>Trailers</span><strong>${trailers}</strong></div>`);
+    stats.push(`<div class="stat"><span>Available</span><strong>${avail}</strong></div>`);
+  }else if(moduleNow==="approvals"){
+    const pending=rows.filter(r=>r.data?.decision==="Pending").length;
+    const approved=rows.filter(r=>r.data?.decision==="Approved").length;
+    const rejected=rows.filter(r=>r.data?.decision==="Rejected").length;
+    stats.push(`<div class="stat"><span>Pending</span><strong>${pending}</strong></div>`);
+    stats.push(`<div class="stat"><span>Approved</span><strong>${approved}</strong></div>`);
+    stats.push(`<div class="stat"><span>Rejected</span><strong>${rejected}</strong></div>`);
+  }else{
+    stats.push(`<div class="stat"><span>Records</span><strong>${rows.length}</strong></div>`);
+  }
+  return `<div class="stats-bar">${stats.join("")}</div>`;
+}
+
+/* ===== ROW LOADING ===== */
 async function loadRows(){
-  $("content").innerHTML='<div class="panel">Loading records…</div>';
+  $("content").innerHTML='<div class="panel" style="text-align:center">Loading records…</div>';
   const{data,error}=await db.from("app_records")
     .select("id,collection,record_id,data,created_at,updated_at,created_by")
     .eq("collection",moduleNow).order("created_at",{ascending:false}).limit(1000);
@@ -445,32 +1011,48 @@ async function loadRows(){
 }
 
 function renderRows(){
-  if(!rows.length){$("content").innerHTML='<div class="panel"><h3>No records yet</h3><p class="muted">Create the first record in this section using the New record button.</p></div>';return}
+  if(!rows.length){
+    $("content").innerHTML='<div class="panel"><div class="empty"><h3>No records yet</h3><p class="muted">Create the first record in this section using the New record button above.</p></div></div>';
+    return;
+  }
   const defs=fieldDefs(moduleNow);
   const cols=defs.filter(f=>f[0]!=="notes").slice(0,6);
   const showApprove=moduleNow!=="approvals"&&moduleNow!=="archives";
   const relatedActions=RELATED_ACTIONS[moduleNow]||[];
 
-  let html=`<div class="panel"><div class="toolbar">
-    <input id="search" placeholder="Search records…">
-    <select id="statusFilter"><option value="">All statuses</option>${["New","Pending","In Progress","Awaiting Approval","Approved","Dispatched","In Transit","Delivered","Completed","Paid","Overdue","Cancelled","Archived"].map(s=>`<option>${s}</option>`).join("")}</select>
-    <span class="muted">${rows.length} records loaded (maximum 1,000)</span></div>
-    <div class="tablewrap"><table><thead><tr>
+  const statsHtml=moduleStats(rows);
+
+  let html=statsHtml+`<div class="panel" style="padding:0">
+    <div style="padding:14px 16px 0">
+      <div class="toolbar" style="margin:0 0 12px">
+        <input id="search" placeholder="Search records…">
+        <select id="statusFilter"><option value="">All statuses</option>${["New","Pending","In Progress","Awaiting Approval","Approved","Dispatched","In Transit","Delivered","Completed","Paid","Overdue","Cancelled","Archived"].map(s=>`<option>${s}</option>`).join("")}</select>
+        <span class="muted">${rows.length} loaded (max 1,000)</span>
+      </div>
+    </div>
+    <div class="tablewrap" style="border:0;border-radius:0">
+    <table><thead><tr>
       ${cols.map(f=>`<th>${esc(f[1])}</th>`).join("")}<th>Actions</th></tr></thead><tbody>
       ${rows.map(r=>{
         const d=r.data||{};
         const approvalStatus=d.approval_status||"";
         const approvalTag=approvalStatus?`<span class="tag ${approvalStatus==="Approved"?"good":approvalStatus==="Pending"?"warn":approvalStatus==="Rejected"?"bad":""}">${esc(approvalStatus)}</span> `:"";
         return `<tr data-row="${esc(r.id)}" data-search="${esc(Object.values(d).join(" ").toLowerCase())}" data-status="${esc(d.status||d.decision||d.payment_status||"")}">
-          ${cols.map(f=>`<td>${f[0]==="title"?`<strong>${esc(fmt(d[f[0]]))}</strong>`:f[0]==="reference"?`${esc(fmt(d[f[0]]))} ${approvalTag}`:esc(fmt(d[f[0]]))}</td>`).join("")}
-          <td><div class="actions">
+          ${cols.map(f=>{
+            const label=esc(f[1]);
+            if(f[0]==="title")return `<td data-label="${label}"><strong>${esc(fmt(d[f[0]]))}</strong></td>`;
+            if(f[0]==="reference")return `<td data-label="${label}">${esc(fmt(d[f[0]]))} ${approvalTag}</td>`;
+            return `<td data-label="${label}">${esc(fmt(d[f[0]]))}</td>`;
+          }).join("")}
+          <td data-label="Actions"><div class="actions">
             <button class="mini" data-edit="${esc(r.id)}">Open</button>
             ${relatedActions.map(a=>`<button class="mini ghost" data-related="${a.module}" data-source="${esc(r.id)}">${esc(a.label)}</button>`).join("")}
             ${showApprove?`<button class="mini warn" data-approve="${esc(r.id)}">Approve</button>`:""}
-            ${profile.role==="Super Admin"?`<button class="mini" data-del="${esc(r.id)}" style="background:#fee4e2;color:#b42318">Delete</button>`:""}
+            ${profile.role==="Super Admin"?`<button class="mini del" data-del="${esc(r.id)}">Delete</button>`:""}
           </div></td></tr>`;
       }).join("")}
     </tbody></table></div></div>`;
+
   $("content").innerHTML=html;
 
   const filter=()=>{
@@ -482,36 +1064,31 @@ function renderRows(){
   $("search").oninput=filter;$("statusFilter").onchange=filter;
 
   $("content").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openForm(rows.find(r=>r.id===b.dataset.edit)));
-
   $("content").querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>{
     const row=rows.find(r=>r.id===b.dataset.approve);
     if(row)openApprovalDialog(row);
   });
-
   $("content").querySelectorAll("[data-related]").forEach(b=>b.onclick=()=>{
     const sourceRow=rows.find(r=>r.id===b.dataset.source);
     const targetModule=b.dataset.related;
     const action=RELATED_ACTIONS[moduleNow].find(a=>a.module===targetModule);
     if(!sourceRow||!action)return;
     const refVal=sourceRow.data?.reference||sourceRow.data?.title||sourceRow.record_id;
-    moduleNow=targetModule;
+    moduleNow=targetModule;highlightNav();renderSubTabs();
     openForm(null,{[action.field]:refVal});
   });
-
   $("content").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeRecord(b.dataset.del));
 }
 
-// ===== DASHBOARD =====
+/* ===== DASHBOARD ===== */
 async function dashboard(){
-  $("content").innerHTML='<div class="panel">Loading your operational overview…</div>';
+  $("content").innerHTML='<div class="panel" style="text-align:center">Loading your operational overview…</div>';
   try{
     const counts=await Promise.all(permitted().map(async id=>({id,count:await countFor(id)})));
     const total=counts.reduce((s,x)=>s+x.count,0);
+
     let fin={};
-    try{
-      const{data}=await db.rpc("simcha_dashboard");
-      if(data)fin=data;
-    }catch(e){}
+    try{const{data}=await db.rpc("simcha_dashboard");if(data)fin=data}catch(e){}
 
     let pendingApprovals=[];
     try{
@@ -519,13 +1096,11 @@ async function dashboard(){
       pendingApprovals=data||[];
     }catch(e){}
 
-    const canDecide=pendingApprovals.length>0;
-
     let html=`<div class="cards">
-      <div class="card"><span>Accessible records</span><strong>${total}</strong></div>
-      <div class="card"><span>Trip records</span><strong>${counts.find(x=>x.id==="trips")?.count||0}</strong></div>
-      <div class="card"><span>Cost records</span><strong>${counts.find(x=>x.id==="costs")?.count||0}</strong></div>
-      <div class="card"><span>Approval records</span><strong>${counts.find(x=>x.id==="approvals")?.count||0}</strong></div>
+      <div class="card"><span>Total records</span><strong>${total}</strong></div>
+      <div class="card"><span>Trips</span><strong>${counts.find(x=>x.id==="trips")?.count||0}</strong></div>
+      <div class="card"><span>Costs</span><strong>${counts.find(x=>x.id==="costs")?.count||0}</strong></div>
+      <div class="card"><span>Approvals</span><strong>${counts.find(x=>x.id==="approvals")?.count||0}</strong></div>
     </div>`;
 
     if(fin.cash!==undefined){
@@ -541,21 +1116,23 @@ async function dashboard(){
 
     if(pendingApprovals.length){
       html+=`<div class="panel"><h3>Pending approvals (${pendingApprovals.length})</h3>
-        <div class="tablewrap"><table><thead><tr><th>Requested</th><th>Collection</th><th>Type</th><th>Amount</th><th>Reason</th><th>Action</th></tr></thead>
-        <tbody>${pendingApprovals.map(a=>`<tr>
-          <td>${esc(new Date(a.requested_at).toLocaleDateString())}</td>
-          <td>${esc(a.collection_name)}</td>
-          <td>${esc(a.request_type)}</td>
-          <td>${a.amount?fmt(Number(a.amount)):"—"}</td>
-          <td>${esc(a.reason||"")}</td>
-          <td><div class="actions">
+        <div class="tablewrap"><table><thead><tr>
+          <th>Requested</th><th>Collection</th><th>Type</th><th>Amount</th><th>Reason</th><th>Action</th>
+        </tr></thead><tbody>${pendingApprovals.map(a=>`<tr>
+          <td data-label="Requested">${esc(new Date(a.requested_at).toLocaleDateString())}</td>
+          <td data-label="Collection">${esc(a.collection_name)}</td>
+          <td data-label="Type">${esc(a.request_type)}</td>
+          <td data-label="Amount">${a.amount?fmt(Number(a.amount)):"—"}</td>
+          <td data-label="Reason">${esc(a.reason||"")}</td>
+          <td data-label="Action"><div class="actions">
             <button class="mini" data-decide="${esc(a.id)}" data-decision="Approved">Approve</button>
-            <button class="mini" data-decide="${esc(a.id)}" data-decision="Rejected">Reject</button>
+            <button class="mini warn" data-decide="${esc(a.id)}" data-decision="Rejected">Reject</button>
           </div></td></tr>`).join("")}</tbody></table></div></div>`;
     }
 
-    html+=`<div class="panel"><h3>Available workspaces</h3><div class="row">${permitted().map(id=>`<button class="btn soft" data-open="${id}">${esc(moduleById(id).name)} · ${counts.find(x=>x.id===id)?.count||0}</button>`).join("")}</div></div>`;
-    html+=`<div class="panel"><h3>Important operating controls</h3><p class="muted">Vehicle registrations, customers, drivers, suppliers, employees and accounts are chosen from existing records. Trips auto-generate references and link to fleet. Costs auto-fill the vehicle from the trip. Delivery proofs auto-fill the recipient, quantity and expected date. Payroll and advances auto-calculate net pay and outstanding balances. Approvals are real backend requests, decided by a different authorised person.</p></div>`;
+    html+=`<div class="panel"><h3>Workspaces</h3><div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${permitted().map(id=>`<button class="btn soft" data-open="${id}">${esc(moduleById(id).name)} · ${counts.find(x=>x.id===id)?.count||0}</button>`).join("")}
+    </div></div>`;
 
     $("content").innerHTML=html;
 
@@ -578,7 +1155,7 @@ async function countFor(id){
   if(error)throw error;return count||0;
 }
 
-// ===== UTILITIES =====
+/* ===== UTILITIES ===== */
 async function logAudit(action,collection,recordId,details={}){
   const{error}=await db.from("audit_events").insert({user_id:user.id,action,collection:collection||null,record_id:recordId||null,details});
   if(error)console.error("Audit log failed",error.message);
@@ -587,7 +1164,7 @@ async function logAudit(action,collection,recordId,details={}){
 async function removeRecord(id){
   if(profile.role!=="Super Admin")return msg("Only the Super Admin may delete records.","error");
   const r=rows.find(x=>x.id===id);
-  if(!r||!confirm("Delete this record? Existing audit history will remain. Direct delete is restricted by the backend; archival goes through the approval workflow."))return;
+  if(!r||!confirm("Delete this record? Existing audit history will remain."))return;
   const{error}=await db.from("app_records").delete().eq("id",id).eq("collection",moduleNow);
   if(error)return msg("Delete failed: "+error.message,"error");
   await logAudit("DELETE",moduleNow,r.record_id,{title:r.data?.title||""});
@@ -610,9 +1187,10 @@ async function signOut(){
   await db.auth.signOut();
   user=null;profile=null;lookupCache={};
   $("app").classList.add("hidden");$("login").classList.remove("hidden");$("password").value="";
+  closeDrawer();
 }
 
-// ===== EVENT BINDINGS =====
+/* ===== EVENT BINDINGS ===== */
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();
   const m=$("loginMsg");m.className="muted";m.textContent="Signing in…";
