@@ -277,10 +277,42 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 "use strict";
 
+/* ===== BUILD VERSION ===== */
+const BUILD = "2026-12-21-v5.2-bulletproof";
+console.log("[SIMCHA] build:", BUILD);
+
+/* ===== FORCE REFRESH (call from console: forceRefresh()) ===== */
+window.forceRefresh = async function(){
+  try{
+    if('serviceWorker' in navigator){
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for(const reg of regs){ await reg.unregister(); }
+      console.log("[SIMCHA] unregistered", regs.length, "service workers");
+    }
+    if('caches' in window){
+      const names = await caches.keys();
+      for(const name of names){ await caches.delete(name); }
+      console.log("[SIMCHA] deleted", names.length, "caches");
+    }
+  }catch(e){ console.warn("forceRefresh:", e); }
+  location.reload();
+};
+console.log("[SIMCHA] tip: run forceRefresh() in console to clear SW/cache and reload");
+
 /* ===== PWA SERVICE WORKER REGISTRATION ===== */
-if ('serviceWorker' in navigator) {
+if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(err => {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+      reg.addEventListener('updatefound', () => {
+        const newSW = reg.installing;
+        if(!newSW) return;
+        newSW.addEventListener('statechange', () => {
+          if(newSW.state === 'installed' && navigator.serviceWorker.controller){
+            console.log("[SIMCHA] New version installed — reload to update");
+          }
+        });
+      });
+    }).catch(err => {
       console.warn('SW registration skipped:', err.message);
     });
   });
@@ -554,7 +586,8 @@ function fieldHTML(f,d={},lookupData={}){
 async function openForm(record=null,prefill=null){
   editing=record||null;formMode="record";
   $("modalNotice").textContent="Enter accurate operational information. Financial and approval actions must follow company authorisation procedures.";
-  $("save").textContent="Save record";$("calcPreview").classList.add("hidden");
+  $("save").textContent="Save record";$("save").type="submit";$("save").onclick=null;
+  $("calcPreview").classList.add("hidden");
   const defs=fieldDefs(moduleNow);
   $("fields").innerHTML='<div class="panel span2" style="text-align:center">Loading fields and reference data…</div>';
   $("modalTitle").textContent=record?"Edit "+moduleById(moduleNow).name:"New "+moduleById(moduleNow).name;
@@ -628,10 +661,12 @@ function attachFormHandlers(defs,lookupData){
   form.querySelectorAll("input,select,textarea").forEach(el=>{el.addEventListener("input",updateCalcPreview)});
 }
 
-function closeForm(){$("modal").classList.add("hidden");editing=null;approvalContext=null;formMode="record";$("recordForm").onsubmit=saveForm}
+function closeForm(){$("modal").classList.add("hidden");editing=null;approvalContext=null;formMode="record";$("recordForm").onsubmit=saveForm;$("save").type="submit";$("save").textContent="Save record";$("save").onclick=null}
 
+/* ===== BULLETPROOF SAVE ===== */
 async function saveForm(e){
-  e.preventDefault();if($("modal").dataset.ready!=="1")return;
+  e.preventDefault();
+  if($("modal").dataset.ready!=="1")return;
   const btn=$("save");btn.disabled=true;btn.textContent="Saving…";
   const form=new FormData($("recordForm"));const data={};
   for(const[k,v]of form.entries()){
@@ -641,27 +676,53 @@ async function saveForm(e){
   }
   try{
     if(!data.title)data.title=data.full_name||data.registration||data.customer||data.account_name||data.employee||data.request_type||data.document_type||data.setting_group||data.trip_reference||data.recipient||data.original_reference||data.reference||"Record";
+
     if(editing){
-      const{error}=await db.from("app_records").update({data,updated_by:user.id}).eq("id",editing.id).eq("collection",moduleNow);
-      if(error)throw error;
+      const { error: updErr } = await db.from("app_records")
+        .update({data,updated_by:user.id})
+        .eq("id",editing.id)
+        .eq("collection",moduleNow)
+        .select("id")
+        .single();
+      if(updErr) throw updErr;
       await logAudit("UPDATE",moduleNow,editing.record_id,{title:data.title});
     }else{
       const rid=crypto.randomUUID();
-      const{error}=await db.from("app_records").insert({collection:moduleNow,record_id:rid,data,created_by:user.id,updated_by:user.id});
-      if(error)throw error;
+      const { error: insErr, data: insRow } = await db.from("app_records")
+        .insert({collection:moduleNow,record_id:rid,data,created_by:user.id,updated_by:user.id})
+        .select("id,record_id")
+        .single();
+      if(insErr) throw insErr;
+      if(!insRow || !insRow.id) throw new Error("Insert returned no row — the record was not created. This usually means a database trigger or permission rule blocked it. Please report this to your administrator.");
+
+      // Belt-and-braces: re-query to confirm the row is actually there
+      const { data: check, error: checkErr } = await db.from("app_records")
+        .select("id")
+        .eq("collection",moduleNow)
+        .eq("record_id",rid)
+        .limit(1);
+      if(checkErr) console.warn("[SIMCHA] verify check failed:", checkErr.message);
+      if(!check || check.length === 0){
+        throw new Error("Insert reported success but the record cannot be found. It may have been rolled back by a database trigger or is hidden by a permission rule.");
+      }
       await logAudit("CREATE",moduleNow,rid,{title:data.title});
     }
-    closeForm();msg("Record saved."+(moduleNow==="costs"?" Accounting entry posted automatically.":""));
+    closeForm();
+    msg("Record saved."+(moduleNow==="costs"?" Accounting entry posted automatically.":""));
     if(moduleNow==="analysis"){await loadAnalysis()}else{await loadRows()}
-  }catch(err){msg("Save failed: "+err.message,"error")}
-  finally{btn.disabled=false;btn.textContent="Save record"}
+  }catch(err){
+    console.error("[SIMCHA] Save failed:",err);
+    const extra = err.code ? " ["+err.code+"]" : "";
+    msg("Save failed: "+(err.message||"unknown error")+extra,"error");
+  }finally{btn.disabled=false;btn.textContent="Save record"}
 }
 
 function openApprovalDialog(row){
   formMode="approval";approvalContext={collection:moduleNow,recordId:row.record_id,row};
   $("modalTitle").textContent="Request approval";
   $("modalNotice").innerHTML=isApprover()?"<strong>Duo control:</strong> your request will go to a different authorised approver. You cannot approve your own request.":"This creates a real approval request. An authorised approver must decide it. Two-person approval applies to archives, corrections and amounts above the configured threshold.";
-  $("save").textContent="Submit request";$("calcPreview").classList.add("hidden");
+  $("save").textContent="Submit request";$("save").type="submit";$("save").onclick=null;
+  $("calcPreview").classList.add("hidden");
   $("fields").innerHTML=`
     <div class="span2"><label>Request type *</label>
       <select name="_type" required>${["Job approval","Expense","Payment approval","Credit","Correction","Archive","Journal adjustment"].map(t=>`<option ${t===APPROVAL_TYPES[moduleNow]?"selected":""}>${t}</option>`).join("")}</select></div>
