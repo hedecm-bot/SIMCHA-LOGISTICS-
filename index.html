@@ -1,50 +1,157 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102b46">
 <title>SIMCHA LOGISTICS | Operations</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--navy:#102b46;--blue:#1769aa;--gold:#e5ae42;--bg:#f3f6fa;--ink:#182230;--muted:#667085;--line:#e4e7ec;--green:#16834a;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
-#login{min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#102b46,#1769aa)}.loginbox{background:white;width:min(100%,410px);padding:28px;border-radius:17px;box-shadow:0 18px 55px #0003}.brand{font-size:25px;font-weight:900;letter-spacing:1px;color:var(--navy);text-align:center}.brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:7px}
-label{display:block;font-size:12px;font-weight:700;color:#344054;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:11px;background:white;color:var(--ink)}textarea{min-height:82px;resize:vertical}.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700}.primary{background:var(--blue);color:white}.soft{background:#eaf1f8;color:var(--navy)}.danger{background:#fee4e2;color:var(--red)}.full{width:100%}.muted{color:var(--muted);font-size:12px}.error{color:var(--red);background:#fff0ee;padding:10px;border-radius:8px;margin-top:10px}.success{color:#067647;background:#ecfdf3;padding:10px;border-radius:8px;margin-top:10px}
-header{background:var(--navy);color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:17px;letter-spacing:.6px}header small{display:block;color:#c8d7e5;font-size:11px;margin-top:4px}.user{text-align:right;font-size:12px}
-.shell{display:flex;min-height:calc(100dvh - 54px)}aside{width:225px;flex-shrink:0;background:white;border-right:1px solid var(--line);padding:12px}nav button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:7px;color:#344054;margin:2px 0}nav button.active,nav button:hover{background:#eaf2fa;color:var(--blue);font-weight:bold}.navgroup{font-size:10px;text-transform:uppercase;color:#98a2b3;font-weight:bold;padding:12px 9px 4px}
-main{padding:18px;width:100%;max-width:1600px;margin:auto}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}h1{font-size:23px;color:var(--navy);margin:0}h2{font-size:19px;color:var(--navy);margin:0 0 14px}h3{font-size:15px;color:var(--navy);margin:0 0 12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px;margin:12px 0}.card,.panel{background:white;border:1px solid var(--line);border-radius:11px;padding:15px}.card span{font-size:12px;color:var(--muted)}.card strong{display:block;font-size:24px;color:var(--navy);margin-top:7px}.panel{margin:13px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .btn{flex:0 0 auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.span2{grid-column:1/-1}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select{max-width:230px;margin:0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:10px;border-bottom:1px solid #eaecf0;vertical-align:top;font-size:12px}th{background:#f8fafc;color:#475467;position:sticky;top:0}td strong{color:#182230}.tag{display:inline-block;padding:4px 7px;border-radius:20px;background:#eef2f6;font-size:10px}.tag.good{background:#dcfae6;color:#067647}.tag.warn{background:#fef0c7;color:#93370d}.tag.bad{background:#fee4e2;color:#b42318}.actions{display:flex;gap:5px;flex-wrap:wrap}.mini{border:0;background:#eaf2fa;color:#175cd3;padding:6px 8px;border-radius:6px;font-size:11px;font-weight:bold}
-#modal{position:fixed;inset:0;background:#10182899;z-index:10;display:grid;place-items:center;padding:12px}.dialog{background:white;width:min(100%,720px);max-height:94dvh;overflow:auto;border-radius:13px;padding:18px}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:10px}.dialogfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}.notice{padding:10px;border-radius:8px;background:#fffaeb;color:#93370d;font-size:12px;margin:10px 0}footer{text-align:center;color:#98a2b3;font-size:10px;padding:20px}
-@media(max-width:760px){.shell{display:block}aside{width:100%;padding:6px;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto;gap:3px}nav button{white-space:nowrap;width:auto;flex-shrink:0;padding:9px}main{padding:12px}header{position:static}.grid{grid-template-columns:1fr}.span2{grid-column:auto}.user{font-size:11px}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#login{min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#102b46,#1769aa)}
+.loginbox{background:white;width:min(100%,410px);padding:28px;border-radius:17px;box-shadow:0 18px 55px #0003}
+.brand{text-align:center;font-size:25px;font-weight:900;letter-spacing:1px;color:var(--navy)}
+.brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:7px}
+label{display:block;font-size:12px;font-weight:700;color:#344054;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:11px;background:white;color:var(--ink)}
+textarea{min-height:82px;resize:vertical}
+.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700}
+.primary{background:var(--blue);color:white}
+.soft{background:#eaf1f8;color:var(--navy)}
+.danger{background:#fee4e2;color:var(--red)}
+.full{width:100%}
+.muted{color:var(--muted);font-size:12px}
+.error{color:var(--red);background:#fff0ee;padding:10px;border-radius:8px;margin-top:10px}
+.success{color:#067647;background:#ecfdf3;padding:10px;border-radius:8px;margin-top:10px}
+header{background:var(--navy);color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header b{font-size:17px;letter-spacing:.6px}
+header small{display:block;color:#c8d7e5;font-size:11px;margin-top:4px}
+.user{text-align:right;font-size:12px}
+.shell{display:flex;min-height:calc(100dvh - 54px)}
+aside{width:225px;flex-shrink:0;background:white;border-right:1px solid var(--line);padding:12px}
+nav button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:7px;color:#344054;margin:2px 0}
+nav button.active,nav button:hover{background:#eaf2fa;color:var(--blue);font-weight:bold}
+.navgroup{font-size:10px;text-transform:uppercase;color:#98a2b3;font-weight:bold;padding:12px 9px 4px}
+main{padding:18px;width:100%;max-width:1600px;margin:auto}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+h1{font-size:23px;color:var(--navy);margin:0}
+h2{font-size:19px;color:var(--navy);margin:0 0 14px}
+h3{font-size:15px;color:var(--navy);margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px;margin:12px 0}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:11px;padding:15px}
+.card span{font-size:12px;color:var(--muted)}
+.card strong{display:block;font-size:24px;color:var(--navy);margin-top:7px}
+.panel{margin:13px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.row .btn{flex:0 0 auto}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.span2{grid-column:1/-1}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.toolbar input,.toolbar select{max-width:230px;margin:0}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #eaecf0;vertical-align:top;font-size:12px}
+th{background:#f8fafc;color:#475467;position:sticky;top:0}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.mini{border:0;background:#eaf2fa;color:#175cd3;padding:6px 8px;border-radius:6px;font-size:11px;font-weight:bold}
+#modal{position:fixed;inset:0;background:#10182899;z-index:10;display:grid;place-items:center;padding:12px}
+.dialog{background:white;width:min(100%,720px);max-height:94dvh;overflow:auto;border-radius:13px;padding:18px}
+.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dialogfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}
+.notice{padding:10px;border-radius:8px;background:#fffaeb;color:#93370d;font-size:12px;margin:10px 0}
+footer{text-align:center;color:#98a2b3;font-size:10px;padding:20px}
+@media(max-width:760px){
+.shell{display:block}
+aside{width:100%;padding:6px;border-right:0;border-bottom:1px solid var(--line)}
+nav{display:flex;overflow:auto;gap:3px}
+nav button{white-space:nowrap;width:auto;flex-shrink:0;padding:9px}
+main{padding:12px}
+.grid{grid-template-columns:1fr}
+.span2{grid-column:auto}
+.user{font-size:11px}
+}
 </style>
 </head>
 <body>
+
 <section id="login">
- <div class="loginbox">
-  <div class="brand">SIMCHA LOGISTICS<small>TRANSPORT & SUPPLY CHAIN OPERATIONS</small></div>
-  <h2 style="text-align:center;margin-top:28px">Staff sign in</h2>
-  <p class="muted" style="text-align:center">Authorised staff accounts only. Contact your administrator if you need access.</p>
-  <form id="loginForm">
-   <label>Email address</label><input id="email" type="email" autocomplete="username" required placeholder="staff@example.com">
-   <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
-   <button class="btn primary full" style="margin-top:12px" type="submit">Sign in</button>
-  </form><div id="loginMsg" aria-live="polite"></div>
- </div>
+<div class="loginbox">
+<div class="brand">SIMCHA LOGISTICS
+<small>TRANSPORT & SUPPLY CHAIN OPERATIONS</small></div>
+<h2 style="text-align:center;margin-top:28px">Staff sign in</h2>
+<p class="muted" style="text-align:center">Authorised staff accounts only. Contact your administrator if you need access.</p>
+<form id="loginForm">
+<label>Email address</label>
+<input id="email" type="email" autocomplete="username" required placeholder="staff@example.com">
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button class="btn primary full" style="margin-top:12px" type="submit">Sign in</button>
+</form>
+<div id="loginMsg" aria-live="polite"></div>
+</div>
 </section>
+
 <section id="app" class="hidden">
-<header><div><b>SIMCHA LOGISTICS</b><small>Operations Management System</small></div><div class="user"><span id="staffName"></span><small id="staffRole"></small><button id="logout" class="btn soft" style="padding:6px 9px;margin-top:5px">Sign out</button></div></header>
-<div class="shell"><aside><nav id="nav"></nav></aside><main>
- <div class="heading"><div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="pageSub">Business overview</div></div><div class="row" style="flex:0 0 auto"><button id="exportBtn" class="btn soft hidden">Export CSV</button><button id="addBtn" class="btn primary hidden">+ New record</button></div></div>
- <div id="notice" aria-live="polite"></div><div id="content"></div><footer>SIMCHA LOGISTICS · Confidential staff workspace</footer>
-</main></div></section>
-<div id="modal" class="hidden"><div class="dialog"><div class="dialoghead"><h2 id="modalTitle">New record</h2><button id="close" class="btn soft">Close</button></div><div class="notice">Enter accurate operational information. Financial and approval actions must follow company authorisation procedures.</div><form id="recordForm"><div id="fields" class="grid"></div><div class="dialogfoot"><button type="button" id="cancel" class="btn soft">Cancel</button><button id="save" class="btn primary" type="submit">Save record</button></div></form></div></div>
+<header>
+<div><b>SIMCHA LOGISTICS</b><small>Operations Management System</small></div>
+<div class="user">
+<span id="staffName"></span>
+<small id="staffRole"></small>
+<button id="logout" class="btn soft" style="padding:6px 9px;margin-top:5px">Sign out</button>
+</div>
+</header>
+<div class="shell">
+<aside><nav id="nav"></nav></aside>
+<main>
+<div class="heading">
+<div>
+<h1 id="pageTitle">Dashboard</h1>
+<div class="muted" id="pageSub">Business overview</div>
+</div>
+<div class="row" style="flex:0 0 auto">
+<button id="exportBtn" class="btn soft hidden">Export CSV</button>
+<button id="addBtn" class="btn primary hidden">+ New record</button>
+</div>
+</div>
+<div id="notice" aria-live="polite"></div>
+<div id="content"></div>
+<footer>SIMCHA LOGISTICS · Confidential staff workspace</footer>
+</main>
+</div>
+</section>
+
+<div id="modal" class="hidden">
+<div class="dialog">
+<div class="dialoghead">
+<h2 id="modalTitle">New record</h2>
+<button id="close" class="btn soft">Close</button>
+</div>
+<div class="notice">Enter accurate operational information. Financial and approval actions must follow company authorisation procedures.</div>
+<form id="recordForm">
+<div id="fields" class="grid"></div>
+<div class="dialogfoot">
+<button type="button" id="cancel" class="btn soft">Cancel</button>
+<button id="save" class="btn primary" type="submit">Save record</button>
+</div>
+</form>
+</div>
+</div>
+
 <script>
 "use strict";
+
 const SUPABASE_URL="https://wkjfynozznwfnaqggxzx.supabase.co";
 const SUPABASE_KEY="sb_publishable_0dyxqqfLydSPjDSfE85Eew_g2KmaBpy";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 const MODULES=[
 ["trips","Trips","Operations","Trip planning, dispatch, journey status and delivery"],
 ["delivery_proofs","Delivery proofs","Operations","Proof of delivery and recipient confirmation"],
@@ -62,6 +169,7 @@ const MODULES=[
 ["archives","Archives","Administration","Archived records register"],
 ["settings","Settings","Administration","Operational settings and reference registers"]
 ].map(x=>({id:x[0],name:x[1],group:x[2],desc:x[3]}));
+
 const ACCESS={
 "Super Admin":MODULES.map(x=>x.id),
 "Management":["trips","delivery_proofs","events","fleet","costs","customers","suppliers","approvals","people","payroll","advances","books","documents","archives","settings"],
@@ -70,55 +178,676 @@ const ACCESS={
 "Fleet Officer":["trips","events","fleet","costs","documents","approvals"],
 "Driver":["trips","delivery_proofs","events"]
 };
+
 const COMMON=[
-["title","Title / name","text",true],["reference","Reference number","text",false],
+["title","Title / name","text",true],
+["reference","Reference number","text",false],
 ["status","Status","select",true,["New","Pending","In Progress","Awaiting Approval","Approved","Dispatched","In Transit","Delivered","Completed","Paid","Overdue","Cancelled","Archived"]],
-["date","Date","date",false],["amount","Amount (TZS)","number",false],["notes","Description / notes","textarea",false]
+["date","Date","date",false],
+["amount","Amount (TZS)","number",false],
+["notes","Description / notes","textarea",false]
 ];
+
 const FIELDS={
-trips:[["trip_date","Trip date","date",true],["customer","Customer","text",true],["origin","Origin / loading point","text",true],["destination","Destination / offloading point","text",true],["cargo","Cargo description","text",true],["quantity","Quantity / units","number",false],["vehicle","Vehicle registration","text",true],["trailer","Trailer registration","text",false],["driver","Driver name","text",true],["rate","Agreed freight (TZS)","number",false],["expected_delivery","Expected delivery","date",false],["odometer_start","Starting odometer (km)","number",false],["odometer_end","Ending odometer (km)","number",false],["fuel_litres","Fuel used (litres)","number",false],["status","Trip status","select",true,["New","Pending Approval","Approved","Dispatched","In Transit","Delivered","Invoiced","Paid","Cancelled"]],["notes","Instructions / notes","textarea",false]],
-delivery_proofs:[["trip_reference","Trip reference","text",true],["recipient","Recipient name","text",true],["recipient_phone","Recipient phone","tel",false],["delivery_date","Delivery date","date",true],["quantity_delivered","Quantity delivered","number",false],["condition","Cargo condition","select",true,["Good","Damaged","Short delivery","Rejected","Other"]],["proof_reference","Proof / document reference","text",false],["notes","Recipient remarks","textarea",false]],
-events:[["trip_reference","Trip reference","text",true],["event_time","Event date and time","datetime-local",true],["event_type","Event type","select",true,["Departure","Checkpoint","Delay","Breakdown","Accident / incident","Arrival","Loading","Offloading","Other"]],["location","Location","text",true],["reported_by","Reported by","text",false],["notes","Details","textarea",true]],
-fleet:[["registration","Vehicle / trailer registration","text",true],["asset_type","Asset type","select",true,["Truck","Trailer","Other"]],["make_model","Make / model","text",false],["year","Year","number",false],["assigned_driver","Assigned driver","text",false],["odometer","Current odometer (km)","number",false],["service_due","Next service due","date",false],["insurance_expiry","Insurance expiry","date",false],["inspection_expiry","Inspection expiry","date",false],["status","Asset status","select",true,["Available","On Trip","Under Maintenance","Out of Service"]],["notes","Notes","textarea",false]],
-costs:[["cost_date","Expense date","date",true],["trip_reference","Trip reference","text",false],["cost_type","Cost category","select",true,["Fuel","Repairs","Tyres","Tolls","Loading / offloading","Crew allowance","Accommodation","Fines","Insurance","Other"]],["vehicle","Vehicle registration","text",false],["supplier","Supplier / payee","text",false],["quantity","Quantity (e.g. litres)","number",false],["unit_price","Unit price (TZS)","number",false],["amount","Total amount (TZS)","number",true],["payment_method","Payment method","select",false,["Cash","Bank","Mobile money","Credit","Other"]],["receipt_reference","Receipt reference","text",false],["notes","Details","textarea",false]],
-customers:[["contact_person","Contact person","text",false],["phone","Phone","tel",false],["email","Email","email",false],["address","Address","text",false],["tax_number","TIN / tax number","text",false],["credit_limit","Credit limit (TZS)","number",false],["payment_terms","Payment terms","text",false],["notes","Notes","textarea",false]],
-suppliers:[["contact_person","Contact person","text",false],["phone","Phone","tel",false],["email","Email","email",false],["address","Address","text",false],["service","Goods / services supplied","text",false],["payment_terms","Payment terms","text",false],["notes","Notes","textarea",false]],
-approvals:[["request_type","Request type","select",true,["Trip dispatch","Expense","Purchase","Payment","Credit","Record correction","Other"]],["requested_by","Requested by","text",true],["request_date","Request date","date",true],["amount","Amount (TZS)","number",false],["decision","Decision","select",true,["Pending","Approved","Rejected","Returned for correction"]],["decided_by","Decision by","text",false],["decision_date","Decision date","date",false],["notes","Justification / decision notes","textarea",false]],
-people:[["staff_number","Staff number","text",false],["full_name","Full name","text",true],["role_title","Job title","text",true],["phone","Phone","tel",false],["email","Email","email",false],["employment_status","Employment status","select",true,["Active","On Leave","Suspended","Exited"]],["start_date","Start date","date",false],["salary","Basic salary (TZS)","number",false],["notes","Notes","textarea",false]],
-payroll:[["period","Payroll period (e.g. 2026-12)","month",true],["employee","Employee name / number","text",true],["basic_pay","Basic pay (TZS)","number",true],["allowances","Allowances (TZS)","number",false],["deductions","Deductions (TZS)","number",false],["net_pay","Net pay (TZS)","number",true],["payment_status","Payment status","select",true,["Prepared","Pending Approval","Approved","Paid"]],["payment_date","Payment date","date",false],["notes","Notes","textarea",false]],
-advances:[["employee","Employee name / number","text",true],["advance_date","Advance date","date",true],["amount","Advance amount (TZS)","number",true],["repaid","Amount repaid (TZS)","number",false],["balance","Outstanding balance (TZS)","number",false],["reason","Reason","text",true],["status","Status","select",true,["Outstanding","Partly Repaid","Repaid","Written Off"]],["notes","Notes","textarea",false]],
-books:[["transaction_date","Transaction date","date",true],["account_code","Account code","text",true],["account_name","Account name","text",true],["entry_type","Entry type","select",true,["Debit","Credit"]],["amount","Amount (TZS)","number",true],["source_reference","Source document / trip reference","text",false],["counterparty","Customer / supplier","text",false],["period","Accounting period","month",false],["notes","Narration","textarea",false]],
-documents:[["document_type","Document type","select",true,["Vehicle insurance","Vehicle inspection","Driving licence","Staff contract","Customer contract","Supplier contract","Tax document","Receipt","Delivery note","Other"]],["holder","Related person / vehicle / company","text",true],["document_number","Document number","text",false],["issue_date","Issue date","date",false],["expiry_date","Expiry date","date",false],["file_reference","File reference / URL","text",false],["status","Document status","select",true,["Valid","Due Soon","Expired","Pending"]],["notes","Notes","textarea",false]],
-archives:[["original_module","Original section","text",true],["original_reference","Original record reference","text",true],["archive_date","Archive date","date",true],["reason","Reason for archiving","textarea",false]],
-settings:[["setting_group","Setting group","text",true],["setting_value","Setting value","textarea",true],["effective_date","Effective date","date",false],["notes","Notes","textarea",false]]
+trips:[
+["trip_date","Trip date","date",true],
+["customer","Customer","text",true],
+["origin","Origin / loading point","text",true],
+["destination","Destination / offloading point","text",true],
+["cargo","Cargo description","text",true],
+["quantity","Quantity / units","number",false],
+["vehicle","Vehicle registration","text",true],
+["trailer","Trailer registration","text",false],
+["driver","Driver name","text",true],
+["rate","Agreed freight (TZS)","number",false],
+["expected_delivery","Expected delivery","date",false],
+["odometer_start","Starting odometer (km)","number",false],
+["odometer_end","Ending odometer (km)","number",false],
+["fuel_litres","Fuel used (litres)","number",false],
+["status","Trip status","select",true,["New","Pending Approval","Approved","Dispatched","In Transit","Delivered","Invoiced","Paid","Cancelled"]],
+["notes","Instructions / notes","textarea",false]
+],
+delivery_proofs:[
+["trip_reference","Trip reference","text",true],
+["recipient","Recipient name","text",true],
+["recipient_phone","Recipient phone","tel",false],
+["delivery_date","Delivery date","date",true],
+["quantity_delivered","Quantity delivered","number",false],
+["condition","Cargo condition","select",true,["Good","Damaged","Short delivery","Rejected","Other"]],
+["proof_reference","Proof / document reference","text",false],
+["notes","Recipient remarks","textarea",false]
+],
+events:[
+["trip_reference","Trip reference","text",true],
+["event_time","Event date and time","datetime-local",true],
+["event_type","Event type","select",true,["Departure","Checkpoint","Delay","Breakdown","Accident / incident","Arrival","Loading","Offloading","Other"]],
+["location","Location","text",true],
+["reported_by","Reported by","text",false],
+["notes","Details","textarea",true]
+],
+fleet:[
+["registration","Vehicle / trailer registration","text",true],
+["asset_type","Asset type","select",true,["Truck","Trailer","Other"]],
+["make_model","Make / model","text",false],
+["year","Year","number",false],
+["assigned_driver","Assigned driver","text",false],
+["odometer","Current odometer (km)","number",false],
+["service_due","Next service due","date",false],
+["insurance_expiry","Insurance expiry","date",false],
+["inspection_expiry","Inspection expiry","date",false],
+["status","Asset status","select",true,["Available","On Trip","Under Maintenance","Out of Service"]],
+["notes","Notes","textarea",false]
+],
+costs:[
+["cost_date","Expense date","date",true],
+["trip_reference","Trip reference","text",false],
+["cost_type","Cost category","select",true,["Fuel","Repairs","Tyres","Tolls","Loading / offloading","Crew allowance","Accommodation","Fines","Insurance","Other"]],
+["vehicle","Vehicle registration","text",false],
+["supplier","Supplier / payee","text",false],
+["quantity","Quantity (e.g. litres)","number",false],
+["unit_price","Unit price (TZS)","number",false],
+["amount","Total amount (TZS)","number",true],
+["payment_method","Payment method","select",false,["Cash","Bank","Mobile money","Credit","Other"]],
+["receipt_reference","Receipt reference","text",false],
+["notes","Details","textarea",false]
+],
+customers:[
+["contact_person","Contact person","text",false],
+["phone","Phone","tel",false],
+["email","Email","email",false],
+["address","Address","text",false],
+["tax_number","TIN / tax number","text",false],
+["credit_limit","Credit limit (TZS)","number",false],
+["payment_terms","Payment terms","text",false],
+["notes","Notes","textarea",false]
+],
+suppliers:[
+["contact_person","Contact person","text",false],
+["phone","Phone","tel",false],
+["email","Email","email",false],
+["address","Address","text",false],
+["service","Goods / services supplied","text",false],
+["payment_terms","Payment terms","text",false],
+["notes","Notes","textarea",false]
+],
+approvals:[
+["request_type","Request type","select",true,["Trip dispatch","Expense","Purchase","Payment","Credit","Record correction","Other"]],
+["requested_by","Requested by","text",true],
+["request_date","Request date","date",true],
+["amount","Amount (TZS)","number",false],
+["decision","Decision","select",true,["Pending","Approved","Rejected","Returned for correction"]],
+["decided_by","Decision by","text",false],
+["decision_date","Decision date","date",false],
+["notes","Justification / decision notes","textarea",false]
+],
+people:[
+["staff_number","Staff number","text",false],
+["full_name","Full name","text",true],
+["role_title","Job title","text",true],
+["phone","Phone","tel",false],
+["email","Email","email",false],
+["employment_status","Employment status","select",true,["Active","On Leave","Suspended","Exited"]],
+["start_date","Start date","date",false],
+["salary","Basic salary (TZS)","number",false],
+["notes","Notes","textarea",false]
+],
+payroll:[
+["period","Payroll period (e.g. 2026-12)","month",true],
+["employee","Employee name / number","text",true],
+["basic_pay","Basic pay (TZS)","number",true],
+["allowances","Allowances (TZS)","number",false],
+["deductions","Deductions (TZS)","number",false],
+["net_pay","Net pay (TZS)","number",true],
+["payment_status","Payment status","select",true,["Prepared","Pending Approval","Approved","Paid"]],
+["payment_date","Payment date","date",false],
+["notes","Notes","textarea",false]
+],
+advances:[
+["employee","Employee name / number","text",true],
+["advance_date","Advance date","date",true],
+["amount","Advance amount (TZS)","number",true],
+["repaid","Amount repaid (TZS)","number",false],
+["balance","Outstanding balance (TZS)","number",false],
+["reason","Reason","text",true],
+["status","Status","select",true,["Outstanding","Partly Repaid","Repaid","Written Off"]],
+["notes","Notes","textarea",false]
+],
+books:[
+["transaction_date","Transaction date","date",true],
+["account_code","Account code","text",true],
+["account_name","Account name","text",true],
+["entry_type","Entry type","select",true,["Debit","Credit"]],
+["amount","Amount (TZS)","number",true],
+["source_reference","Source document / trip reference","text",false],
+["counterparty","Customer / supplier","text",false],
+["period","Accounting period","month",false],
+["notes","Narration","textarea",false]
+],
+documents:[
+["document_type","Document type","select",true,["Vehicle insurance","Vehicle inspection","Driving licence","Staff contract","Customer contract","Supplier contract","Tax document","Receipt","Delivery note","Other"]],
+["holder","Related person / vehicle / company","text",true],
+["document_number","Document number","text",false],
+["issue_date","Issue date","date",false],
+["expiry_date","Expiry date","date",false],
+["file_reference","File reference / URL","text",false],
+["status","Document status","select",true,["Valid","Due Soon","Expired","Pending"]],
+["notes","Notes","textarea",false]
+],
+archives:[
+["original_module","Original section","text",true],
+["original_reference","Original record reference","text",true],
+["archive_date","Archive date","date",true],
+["reason","Reason for archiving","textarea",false]
+],
+settings:[
+["setting_group","Setting group","text",true],
+["setting_value","Setting value","textarea",true],
+["effective_date","Effective date","date",false],
+["notes","Notes","textarea",false]
+]
 };
+
 let user=null,profile=null,moduleNow="dashboard",rows=[],editing=null;
 const $=id=>document.getElementById(id);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function msg(t,kind="success"){const n=$("notice");n.className=kind;n.textContent=t;setTimeout(()=>{n.className="";n.textContent=""},6500)}
+
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function msg(t,kind="success"){
+const n=$("notice");
+n.className=kind;
+n.textContent=t;
+}
+
 function permitted(){return ACCESS[profile?.role]||[]}
 function moduleById(id){return MODULES.find(m=>m.id===id)}
-function showApp(){ $("login").classList.add("hidden");$("app").classList.remove("hidden");$("staffName").textContent=profile.full_name||user.email;$("staffRole").textContent=profile.role;buildNav();openModule("dashboard");}
-function buildNav(){const nav=$("nav");nav.innerHTML='<button data-id="dashboard" class="active">Dashboard</button>';let group="";permitted().forEach(id=>{const m=moduleById(id);if(m.group!==group){group=m.group;nav.insertAdjacentHTML("beforeend",`<div class="navgroup">${esc(group)}</div>`)}nav.insertAdjacentHTML("beforeend",`<button data-id="${id}">${esc(m.name)}</button>`)});nav.querySelectorAll("button").forEach(b=>b.onclick=()=>openModule(b.dataset.id))}
-async function getProfile(){const {data,error}=await db.rpc("get_staff_context");if(error)throw error;if(!data||data.active!==true)throw Error("No active staff profile is linked to this account.");profile=data}
-function fmt(v){if(v===null||v===undefined||v==="")return "—";if(typeof v==="number")return v.toLocaleString("en-US");return String(v)}
-async function openModule(id){moduleNow=id;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.id===id));$("content").innerHTML="";const isDash=id==="dashboard";$("addBtn").classList.toggle("hidden",isDash);$("exportBtn").classList.toggle("hidden",isDash);if(isDash){$("pageTitle").textContent="Dashboard";$("pageSub").textContent="Business overview and operational snapshot";await dashboard();return}const m=moduleById(id);if(!m||!permitted().includes(id)){msg("You do not have permission to access this section.","error");return}$("pageTitle").textContent=m.name;$("pageSub").textContent=m.desc;$("addBtn").classList.remove("hidden");$("exportBtn").classList.remove("hidden");await loadRows()}
-async function countFor(id){const {count,error}=await db.from("app_records").select("id",{count:"exact",head:true}).eq("collection",id);if(error)throw error;return count||0}
-async function dashboard(){ $("content").innerHTML='<div class="panel">Loading your operational overview…</div>';try{const counts=await Promise.all(permitted().map(async id=>({id,count:await countFor(id)})));const total=counts.reduce((s,x)=>s+x.count,0);const tripCount=counts.find(x=>x.id==="trips")?.count||0;const costCount=counts.find(x=>x.id==="costs")?.count||0;const approvalCount=counts.find(x=>x.id==="approvals")?.count||0;let html=`<div class="cards"><div class="card"><span>Accessible records</span><strong>${total}</strong></div><div class="card"><span>Trip records</span><strong>${tripCount}</strong></div><div class="card"><span>Cost records</span><strong>${costCount}</strong></div><div class="card"><span>Approval records</span><strong>${approvalCount}</strong></div></div><div class="panel"><h3>Available workspaces</h3><div class="row">${permitted().map(id=>`<button class="btn soft" data-open="${id}">${esc(moduleById(id).name)} · ${counts.find(x=>x.id===id)?.count||0}</button>`).join("")}</div></div><div class="panel"><h3>Important operating controls</h3><p class="muted">Use authorised staff accounts only. Record trip references consistently across trips, costs, journey events and delivery proofs. Verify approvals and supporting documents before dispatch or payment.</p><p class="muted">This application uses your existing Supabase records and access policies. It does not independently calculate statutory taxes, create bank payments, upload files, or enforce multi-person approval rules unless those backend services are separately configured.</p></div>`;$("content").innerHTML=html;$("content").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openModule(b.dataset.open))}catch(e){$("content").innerHTML=`<div class="panel">Dashboard could not load: ${esc(e.message)}</div>`}}
-async function loadRows(){ $("content").innerHTML='<div class="panel">Loading records…</div>';const {data,error}=await db.from("app_records").select("id,collection,record_id,data,created_at,updated_at,created_by").eq("collection",moduleNow).order("created_at",{ascending:false}).limit(1000);if(error){$("content").innerHTML=`<div class="panel">Unable to load records: ${esc(error.message)}</div>`;return}rows=data||[];renderRows()}
-function renderRows(){if(!rows.length){$("content").innerHTML='<div class="panel"><h3>No records yet</h3><p class="muted">Create the first record in this section using the New record button.</p></div>';return}const defs=FIELDS[moduleNow]||COMMON;const cols=defs.filter(f=>f[0]!=="notes").slice(0,6);let html=`<div class="panel"><div class="toolbar"><input id="search" placeholder="Search records…"><select id="statusFilter"><option value="">All statuses</option>${["New","Pending","In Progress","Awaiting Approval","Approved","Dispatched","In Transit","Delivered","Completed","Paid","Overdue","Cancelled","Archived"].map(s=>`<option>${s}</option>`).join("")}</select><span class="muted">${rows.length} records loaded (maximum 1,000)</span></div><div class="tablewrap"><table><thead><tr>${cols.map(f=>`<th>${esc(f[1])}</th>`).join("")}<th>Actions</th></tr></thead><tbody>${rows.map(r=>{const d=r.data||{};return `<tr data-row="${esc(r.id)}" data-search="${esc(Object.values(d).join(" ").toLowerCase())}" data-status="${esc(d.status||d.decision||d.payment_status||"")}">${cols.map(f=>`<td>${f[0]==="title"?`<strong>${esc(fmt(d[f[0]]))}</strong>`:esc(fmt(d[f[0]]))}</td>`).join("")}<td><div class="actions"><button class="mini" data-edit="${esc(r.id)}">Open / edit</button>${profile.role==="Super Admin"?`<button class="mini" data-del="${esc(r.id)}">Delete</button>`:""}</div></td></tr>`}).join("")}</tbody></table></div></div>`;$("content").innerHTML=html;const filter=()=>{const q=$("search").value.toLowerCase(),s=$("statusFilter").value;document.querySelectorAll("#content tbody tr").forEach(tr=>tr.hidden=!(tr.dataset.search.includes(q)&&(!s||tr.dataset.status===s)))};$("search").oninput=filter;$("statusFilter").onchange=filter;$("content").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openForm(rows.find(r=>r.id===b.dataset.edit)));$("content").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeRecord(b.dataset.del))}
-function fieldHTML(f,d={}){const [key,label,type,required,opts]=f;const value=d[key]??"";const req=required?"required":"";if(type==="textarea")return `<div class="span2"><label>${esc(label)}${required?" *":""}</label><textarea name="${key}" ${req}>${esc(value)}</textarea></div>`;if(type==="select")return `<div><label>${esc(label)}${required?" *":""}</label><select name="${key}" ${req}><option value="">Select…</option>${opts.map(o=>`<option ${value===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;return `<div><label>${esc(label)}${required?" *":""}</label><input name="${key}" type="${type}" value="${esc(value)}" ${req} ${type==="number"?'min="0" step="any"':""}></div>`}
-function openForm(record=null){editing=record||null;const defs=FIELDS[moduleNow]||COMMON;const d=record?.data||{};$("modalTitle").textContent=record?"Edit "+moduleById(moduleNow).name:"New "+moduleById(moduleNow).name;$("fields").innerHTML=defs.map(f=>fieldHTML(f,d)).join("");$("modal").classList.remove("hidden")}
-function closeForm(){$("modal").classList.add("hidden");editing=null}
-async function saveForm(e){e.preventDefault();const btn=$("save");btn.disabled=true;btn.textContent="Saving…";const form=new FormData($("recordForm"));const data={};for(const [k,v] of form.entries()){const el=$("recordForm").elements.namedItem(k);data[k]=el?.type==="number"?(v===""?null:Number(v)):v.trim()}try{if(!data.title)data.title=data.full_name||data.registration||data.customer||data.account_name||data.employee||data.request_type||data.document_type||data.setting_group||data.trip_reference||data.recipient||data.original_reference||"Record";if(editing){const {error}=await db.from("app_records").update({data,updated_by:user.id}).eq("id",editing.id).eq("collection",moduleNow);if(error)throw error;await logAudit("UPDATE",moduleNow,editing.record_id,{title:data.title})}else{const rid=crypto.randomUUID();const {error}=await db.from("app_records").insert({collection:moduleNow,record_id:rid,data,created_by:user.id,updated_by:user.id});if(error)throw error;await logAudit("CREATE",moduleNow,rid,{title:data.title})}closeForm();msg("Record saved.");await loadRows()}catch(err){msg("Save failed: "+err.message,"error")}finally{btn.disabled=false;btn.textContent="Save record"}}
-async function logAudit(action,collection,recordId,details={}){const {error}=await db.from("audit_events").insert({user_id:user.id,action,collection:collection||null,record_id:recordId||null,details});if(error)console.error("Audit log failed",error.message)}
-async function removeRecord(id){if(profile.role!=="Super Admin")return msg("Only the Super Admin may delete records.","error");const r=rows.find(x=>x.id===id);if(!r||!confirm("Delete this record? Existing audit history will remain."))return;const {error}=await db.from("app_records").delete().eq("id",id).eq("collection",moduleNow);if(error)return msg("Delete failed: "+error.message,"error");await logAudit("DELETE",moduleNow,r.record_id,{title:r.data?.title||""});msg("Record deleted.");await loadRows()}
-function exportCSV(){if(!rows.length)return msg("There are no records to export.","error");const keys=[...new Set(rows.flatMap(r=>Object.keys(r.data||{})))];const csv=[["record_id","created_at",...keys],...rows.map(r=>[r.record_id,r.created_at,...keys.map(k=>r.data?.[k]??"")])].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`simcha-${moduleNow}-${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url)}
-async function signOut(){await db.auth.signOut();user=null;profile=null;$("app").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""}
-$("loginForm").onsubmit=async e=>{e.preventDefault();const m=$("loginMsg");m.className="muted";m.textContent="Signing in…";const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){m.className="error";m.textContent="Sign-in failed: "+error.message;return}user=data.user;try{await getProfile();await logAudit("LOGIN",null,null,{email:user.email});showApp()}catch(err){await db.auth.signOut();m.className="error";m.textContent=err.message}};
-$("addBtn").onclick=()=>openForm();$("exportBtn").onclick=exportCSV;$("recordForm").onsubmit=saveForm;$("close").onclick=closeForm;$("cancel").onclick=closeForm;$("logout").onclick=signOut;
-$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeForm()});
-db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){user=null;profile=null;$("app").classList.add("hidden");$("login").classList.remove("hidden")}});
-(async()=>{const {data,error}=await db.auth.getSession();if(!error&&data.session){user=data.session.user;try{await getProfile();showApp()}catch(e){await db.auth.signOut();$("loginMsg").className="error";$("loginMsg").textContent=e.message}}})();
+
+function showApp(){
+$("login").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("staffName").textContent=profile.full_name||user.email;
+$("staffRole").textContent=profile.role;
+buildNav();
+openModule("dashboard");
+}
+
+function buildNav(){
+const nav=$("nav");
+nav.innerHTML='<button data-id="dashboard" class="active">Dashboard</button>';
+let group="";
+permitted().forEach(id=>{
+const m=moduleById(id);
+if(!m)return;
+if(m.group!==group){
+group=m.group;
+nav.insertAdjacentHTML("beforeend",`<div class="navgroup">${esc(group)}</div>`);
+}
+nav.insertAdjacentHTML("beforeend",`<button data-id="${id}">${esc(m.name)}</button>`);
+});
+nav.querySelectorAll("button").forEach(b=>{
+b.onclick=()=>openModule(b.dataset.id);
+});
+}
+
+async function getProfile(){
+const {data,error}=await db.rpc("get_staff_context");
+if(error)throw error;
+
+const p=Array.isArray(data)?data[0]:data;
+if(!p||p.active!==true)throw Error("No active staff profile is linked to this account.");
+
+profile=p;
+}
+
+function fmt(v){
+if(v===null||v===undefined||v==="")return "—";
+if(typeof v==="number")return v.toLocaleString("en-US");
+return String(v);
+}
+
+async function openModule(id){
+moduleNow=id;
+document.querySelectorAll("#nav button").forEach(b=>{
+b.classList.toggle("active",b.dataset.id===id);
+});
+
+$("content").innerHTML="";
+const isDash=id==="dashboard";
+$("addBtn").classList.toggle("hidden",isDash);
+$("exportBtn").classList.toggle("hidden",isDash);
+
+if(isDash){
+$("pageTitle").textContent="Dashboard";
+$("pageSub").textContent="Business overview and operational snapshot";
+await dashboard();
+return;
+}
+
+const m=moduleById(id);
+if(!m||!permitted().includes(id)){
+msg("You do not have permission to access this section.","error");
+return;
+}
+
+$("pageTitle").textContent=m.name;
+$("pageSub").textContent=m.desc;
+$("addBtn").classList.remove("hidden");
+$("exportBtn").classList.remove("hidden");
+await loadRows();
+}
+
+async function countFor(id){
+const {count,error}=await db.from("app_records")
+.select("id",{count:"exact",head:true})
+.eq("collection",id);
+if(error)throw error;
+return count||0;
+}
+
+async function dashboard(){
+$("content").innerHTML='<div class="panel">Loading your operational overview…</div>';
+
+try{
+const counts=await Promise.all(permitted().map(async id=>({
+id,count:await countFor(id)
+})));
+
+const total=counts.reduce((s,x)=>s+x.count,0);
+const get=id=>counts.find(x=>x.id===id)?.count||0;
+
+const html=`
+<div class="cards">
+<div class="card"><span>Accessible records</span><strong>${total}</strong></div>
+<div class="card"><span>Trip records</span><strong>${get("trips")}</strong></div>
+<div class="card"><span>Cost records</span><strong>${get("costs")}</strong></div>
+<div class="card"><span>Approval records</span><strong>${get("approvals")}</strong></div>
+</div>
+<div class="panel">
+<h3>Available workspaces</h3>
+<div class="row">
+${permitted().map(id=>`
+<button class="btn soft" data-open="${id}">
+${esc(moduleById(id).name)} · ${get(id)}
+</button>`).join("")}
+</div>
+</div>
+<div class="panel">
+<h3>Important operating controls</h3>
+<p class="muted">Use authorised staff accounts only. Record trip references consistently across trips, costs, journey events and delivery proofs. Verify approvals and supporting documents before dispatch or payment.</p>
+<p class="muted">This application records operational information. It does not independently calculate statutory taxes, initiate bank payments, upload documents or enforce multi-person approval rules.</p>
+</div>`;
+
+$("content").innerHTML=html;
+$("content").querySelectorAll("[data-open]").forEach(b=>{
+b.onclick=()=>openModule(b.dataset.open);
+});
+
+}catch(e){
+$("content").innerHTML=`<div class="panel">Dashboard could not load: ${esc(e.message)}</div>`;
+}
+}
+
+async function loadRows(){
+$("content").innerHTML='<div class="panel">Loading records…</div>';
+
+const {data,error}=await db.from("app_records")
+.select("id,collection,record_id,data,created_at,updated_at,created_by")
+.eq("collection",moduleNow)
+.order("created_at",{ascending:false})
+.limit(1000);
+
+if(error){
+$("content").innerHTML=`<div class="panel">Unable to load records: ${esc(error.message)}</div>`;
+return;
+}
+
+rows=data||[];
+renderRows();
+}
+
+function renderRows(){
+if(!rows.length){
+$("content").innerHTML=`
+<div class="panel">
+<h3>No records yet</h3>
+<p class="muted">Create the first record in this section using the New record button.</p>
+</div>`;
+return;
+}
+
+const defs=FIELDS[moduleNow]||COMMON;
+const cols=defs.filter(f=>f[0]!=="notes").slice(0,6);
+
+const html=`
+<div class="panel">
+<div class="toolbar">
+<input id="search" placeholder="Search records…">
+<select id="statusFilter">
+<option value="">All statuses</option>
+${["New","Pending","In Progress","Awaiting Approval","Approved","Dispatched","In Transit","Delivered","Completed","Paid","Overdue","Cancelled","Archived"].map(s=>`<option>${s}</option>`).join("")}
+</select>
+<span class="muted">${rows.length} records loaded (maximum 1,000)</span>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr>
+${cols.map(f=>`<th>${esc(f[1])}</th>`).join("")}
+<th>Actions</th>
+</tr></thead>
+<tbody>
+${rows.map(r=>{
+const d=r.data||{};
+return `<tr data-row="${esc(r.id)}"
+data-search="${esc(Object.values(d).join(" ").toLowerCase())}"
+data-status="${esc(d.status||d.decision||d.payment_status||"")}">
+${cols.map(f=>`<td>${f[0]==="title"?`<strong>${esc(fmt(d[f[0]]))}</strong>`:esc(fmt(d[f[0]]))}</td>`).join("")}
+<td><div class="actions">
+<button class="mini" data-edit="${esc(r.id)}">Open / edit</button>
+${profile.role==="Super Admin"?`<button class="mini" data-del="${esc(r.id)}">Delete</button>`:""}
+</div></td>
+</tr>`;
+}).join("")}
+</tbody>
+</table>
+</div>
+</div>`;
+
+$("content").innerHTML=html;
+
+const filter=()=>{
+const q=$("search").value.toLowerCase();
+const s=$("statusFilter").value;
+document.querySelectorAll("#content tbody tr").forEach(tr=>{
+tr.hidden=!(tr.dataset.search.includes(q)&&(!s||tr.dataset.status===s));
+});
+};
+
+$("search").oninput=filter;
+$("statusFilter").onchange=filter;
+
+$("content").querySelectorAll("[data-edit]").forEach(b=>{
+b.onclick=()=>openForm(rows.find(r=>r.id===b.dataset.edit));
+});
+
+$("content").querySelectorAll("[data-del]").forEach(b=>{
+b.onclick=()=>removeRecord(b.dataset.del);
+});
+}
+
+function fieldHTML(f,d={}){
+const [key,label,type,required,opts]=f;
+const value=d[key]??"";
+const req=required?"required":"";
+const safe=esc(value);
+
+if(type==="textarea"){
+return `<div class="span2">
+<label>${esc(label)}${required?" *":""}</label>
+<textarea name="${key}" ${req}>${safe}</textarea>
+</div>`;
+}
+
+if(type==="select"){
+return `<div>
+<label>${esc(label)}${required?" *":""}</label>
+<select name="${key}" ${req}>
+<option value="">Select…</option>
+${opts.map(o=>`<option value="${esc(o)}" ${value===o?"selected":""}>${esc(o)}</option>`).join("")}
+</select>
+</div>`;
+}
+
+return `<div>
+<label>${esc(label)}${required?" *":""}</label>
+<input name="${key}" type="${type}" value="${safe}" ${req}
+${type==="number"?'min="0" step="any"':""}>
+</div>`;
+}
+
+function openForm(record=null){
+editing=record||null;
+const defs=FIELDS[moduleNow]||COMMON;
+const d=record?.data||{};
+
+$("modalTitle").textContent=record
+?"Edit "+moduleById(moduleNow).name
+:"New "+moduleById(moduleNow).name;
+
+$("fields").innerHTML=defs.map(f=>fieldHTML(f,d)).join("");
+$("modal").classList.remove("hidden");
+}
+
+function closeForm(){
+$("modal").classList.add("hidden");
+editing=null;
+}
+
+async function logAudit(action,collection,recordId,details={}){
+if(!user)return;
+try{
+const {error}=await db.from("audit_events").insert({
+user_id:user.id,
+action,
+collection:collection||null,
+record_id:recordId||null,
+details
+});
+if(error)console.error("Audit log failed:",error.message);
+}catch(e){
+console.error("Audit log failed:",e.message);
+}
+}
+
+async function saveForm(e){
+e.preventDefault();
+
+const btn=$("save");
+btn.disabled=true;
+btn.textContent="Saving…";
+
+const form=new FormData($("recordForm"));
+const data={};
+
+for(const [k,v] of form.entries()){
+const el=$("recordForm").elements.namedItem(k);
+data[k]=el?.type==="number"
+?(v===""?null:Number(v))
+:v.trim();
+}
+
+try{
+if(!data.title){
+data.title=
+data.full_name||
+data.registration||
+data.customer||
+data.account_name||
+data.employee||
+data.request_type||
+data.document_type||
+data.setting_group||
+data.trip_reference||
+data.recipient||
+data.original_reference||
+"Record";
+}
+
+if(editing){
+const {error}=await db.from("app_records")
+.update({data,updated_by:user.id})
+.eq("id",editing.id)
+.eq("collection",moduleNow);
+
+if(error)throw error;
+
+await logAudit("UPDATE",moduleNow,editing.record_id,{title:data.title});
+
+}else{
+const rid=crypto.randomUUID();
+
+const {error}=await db.from("app_records").insert({
+collection:moduleNow,
+record_id:rid,
+data,
+created_by:user.id,
+updated_by:user.id
+});
+
+if(error)throw error;
+
+await logAudit("CREATE",moduleNow,rid,{title:data.title});
+}
+
+closeForm();
+msg("Record saved successfully.");
+await loadRows();
+
+}catch(err){
+msg("Save failed: "+err.message,"error");
+}finally{
+btn.disabled=false;
+btn.textContent="Save record";
+}
+}
+
+async function removeRecord(id){
+if(profile.role!=="Super Admin"){
+return msg("Only the Super Admin may delete records.","error");
+}
+
+const r=rows.find(x=>x.id===id);
+if(!r||!confirm("Delete this record? Existing audit history will remain."))return;
+
+const {error}=await db.from("app_records")
+.delete()
+.eq("id",id)
+.eq("collection",moduleNow);
+
+if(error){
+msg("Delete failed: "+error.message,"error");
+return;
+}
+
+await logAudit("DELETE",moduleNow,r.record_id,{
+title:r.data?.title||""
+});
+
+msg("Record deleted.");
+await loadRows();
+}
+
+function exportCSV(){
+if(!rows.length){
+msg("There are no records to export.","error");
+return;
+}
+
+const keys=[...new Set(rows.flatMap(r=>Object.keys(r.data||{})))];
+
+const csv=[
+["record_id","created_at",...keys],
+...rows.map(r=>[
+r.record_id,
+r.created_at,
+...keys.map(k=>r.data?.[k]??"")
+])
+].map(row=>row.map(v=>{
+let value=String(v??"");
+if(/^[=+\-@]/.test(value))value="'"+value;
+return '"'+value.replace(/"/g,'""')+'"';
+}).join(",")).join("\r\n");
+
+const blob=new Blob(["\ufeff"+csv],{
+type:"text/csv;charset=utf-8"
+});
+
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download=`simcha-${moduleNow}-${new Date().toISOString().slice(0,10)}.csv`;
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function signOut(){
+await db.auth.signOut();
+user=null;
+profile=null;
+$("app").classList.add("hidden");
+$("login").classList.remove("hidden");
+$("password").value="";
+}
+
+$("loginForm").onsubmit=async e=>{
+e.preventDefault();
+
+const m=$("loginMsg");
+m.className="muted";
+m.textContent="Signing in…";
+
+const {data,error}=await db.auth.signInWithPassword({
+email:$("email").value.trim(),
+password:$("password").value
+});
+
+if(error){
+m.className="error";
+m.textContent="Sign-in failed: "+error.message;
+return;
+}
+
+user=data.user;
+
+try{
+await getProfile();
+await logAudit("LOGIN",null,null,{email:user.email});
+showApp();
+}catch(err){
+await db.auth.signOut();
+m.className="error";
+m.textContent=err.message;
+}
+};
+
+$("addBtn").onclick=()=>openForm();
+$("exportBtn").onclick=exportCSV;
+$("recordForm").onsubmit=saveForm;
+$("close").onclick=closeForm;
+$("cancel").onclick=closeForm;
+$("logout").onclick=signOut;
+
+$("modal").addEventListener("click",e=>{
+if(e.target===$("modal"))closeForm();
+});
+
+db.auth.onAuthStateChange((event)=>{
+if(event==="SIGNED_OUT"){
+user=null;
+profile=null;
+$("app").classList.add("hidden");
+$("login").classList.remove("hidden");
+}
+});
+
+(async()=>{
+const {data,error}=await db.auth.getSession();
+
+if(!error&&data.session){
+user=data.session.user;
+
+try{
+await getProfile();
+showApp();
+}catch(e){
+await db.auth.signOut();
+$("loginMsg").className="error";
+$("loginMsg").textContent=e.message;
+}
+}
+})();
 </script>
-</body></html>
+</body>
+</html>
