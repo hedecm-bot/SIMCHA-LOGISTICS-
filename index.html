@@ -112,7 +112,7 @@ main{flex:1;min-width:0;padding:20px 24px 40px;max-width:1500px;margin:0 auto;wi
 <script>
 "use strict";
 
-const BUILD = "2026-12-21-v5.4-income";
+const BUILD = "2026-12-21-v5.5-cleanup";
 console.log("[SIMCHA] build:", BUILD);
 
 window.forceRefresh = async function(){
@@ -120,12 +120,10 @@ window.forceRefresh = async function(){
     if('serviceWorker' in navigator){
       const regs = await navigator.serviceWorker.getRegistrations();
       for(const reg of regs){ await reg.unregister(); }
-      console.log("[SIMCHA] unregistered", regs.length, "service workers");
     }
     if('caches' in window){
       const names = await caches.keys();
       for(const name of names){ await caches.delete(name); }
-      console.log("[SIMCHA] deleted", names.length, "caches");
     }
   }catch(e){ console.warn("forceRefresh:", e); }
   location.reload();
@@ -134,17 +132,7 @@ console.log("[SIMCHA] tip: run forceRefresh() in console to clear SW/cache and r
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').then(reg => {
-      reg.addEventListener('updatefound', () => {
-        const newSW = reg.installing;
-        if(!newSW) return;
-        newSW.addEventListener('statechange', () => {
-          if(newSW.state === 'installed' && navigator.serviceWorker.controller){
-            console.log("[SIMCHA] New version installed — reload to update");
-          }
-        });
-      });
-    }).catch(err => { console.warn('SW registration skipped:', err.message); });
+    navigator.serviceWorker.register('/sw.js').catch(err => { console.warn('SW:', err.message); });
   });
 }
 
@@ -183,15 +171,21 @@ const NAV_GROUPS=[
 
 const ROLE_MAP={"Secretary":"Accounts & Admin","Accountant":"Accounts & Admin","Fleet Officer":"Accounts & Admin"};
 
+/* Accounts & Admin (Secretary/Accountant):
+   - Accounting inputs + reports + register management
+   - NO approvals module (can still REQUEST from records)
+   - NO settings
+*/
 const ACCESS={
   "Super Admin":["trips","delivery_proofs","events","fleet","costs","income","journal","reports","analysis","approvals","customers","suppliers","people","payroll","advances","documents","archives","settings"],
   "Management":["trips","delivery_proofs","events","fleet","costs","income","journal","reports","analysis","approvals","customers","suppliers","people","payroll","advances","documents","archives","settings"],
-  "Accounts & Admin":["trips","delivery_proofs","events","fleet","costs","income","journal","reports","analysis","approvals","customers","suppliers","people","payroll","advances","documents","archives"],
+  "Accounts & Admin":["trips","delivery_proofs","events","fleet","costs","income","journal","reports","analysis","customers","suppliers","people","payroll","advances","documents","archives"],
   "Driver":["trips","delivery_proofs","events"]
 };
 
 const READ_ONLY={"Accounts & Admin":["delivery_proofs","people"],"Driver":["trips"]};
 const APPROVER_ROLES=new Set(["Super Admin","Management"]);
+const JOURNAL_ADMIN_ROLES=new Set(["Super Admin","Management"]);
 
 const COMMON=[
 ["title","Title / name","text",true],["reference","Reference number","text",false],
@@ -260,6 +254,8 @@ function currentRole(){return normalizeRole(profile?.role)}
 function permitted(){return ACCESS[currentRole()]||[]}
 function isReadOnly(id){return (READ_ONLY[currentRole()]||[]).includes(id)}
 function isApprover(){return APPROVER_ROLES.has(currentRole())}
+function isSuperAdmin(){return currentRole()==="Super Admin"}
+function isJournalAdmin(){return JOURNAL_ADMIN_ROLES.has(currentRole())}
 function isDriver(){return currentRole()==="Driver"}
 function moduleById(id){return MODULES.find(m=>m.id===id)}
 function fieldDefs(id){const base=FIELDS[id]||COMMON;if(AUTO_REF[id]&&!base.some(f=>f[0]==="reference"))return[["reference","Reference number","text",true],...base];return base}
@@ -390,15 +386,8 @@ function fieldHTML(f,d={},lookupData={}){
   const[key,label,type,required,opts]=f;const value=d[key]??"";const req=required?"required":"";
   const lookupKey=moduleNow+"."+key;const source=LOOKUPS[lookupKey];
   if(source&&lookupData[source]){
-    const options=lookupData[source];let useSelect=true;
-    if(source==="trips"&&!driverContext&&options.length>20)useSelect=false;
-    if(!useSelect){
-      const listId="dl_"+key;
-      const optsHtml=options.map(o=>`<option value="${esc(o.value)}">${esc(o.label||o.value)}</option>`).join("");
-      return `<div><label>${esc(label)}${required?" *":""}</label>
-        <input name="${key}" list="${listId}" value="${esc(value)}" ${req} autocomplete="off" data-lookup="${esc(lookupKey)}" placeholder="Start typing…">
-        <datalist id="${listId}">${optsHtml}</datalist></div>`;
-    }
+    const options=lookupData[source];
+    // ALWAYS use <select> — no manual entry, only values from the register
     const optsHtml=options.map(o=>`<option value="${esc(o.value)}" ${String(value)===String(o.value)?"selected":""}>${esc(o.label||o.value)}</option>`).join("");
     return `<div><label>${esc(label)}${required?" *":""}</label>
       <select name="${key}" ${req} data-lookup="${esc(lookupKey)}">
@@ -563,6 +552,165 @@ async function submitApproval(e){
   finally{btn.disabled=false;btn.textContent="Save record"}
 }
 
+/* ===== JOURNAL WITH CLEANUP ===== */
+async function loadJournal(){
+  $("content").innerHTML='<div class="panel" style="text-align:center">Loading journal entries…</div>';
+  try{
+    // Health check
+    let health=null;
+    try{
+      const{data}=await db.rpc("simcha_journal_health");
+      health=data||null;
+    }catch(e){}
+
+    const{data,error}=await db.from("simcha_journal_entries")
+      .select("*, simcha_journal_lines(account_code, debit, credit)")
+      .order("entry_date",{ascending:false}).order("created_at",{ascending:false}).limit(500);
+    if(error)throw error;
+    const entries=data||[];
+
+    const canManage=isJournalAdmin();
+    const canDelete=isSuperAdmin();
+
+    let html="";
+
+    // Health banner
+    if(health && (health.total_entries||0) > 0){
+      const orphanCount=health.orphans||0;
+      const reversalCount=health.reversals||0;
+      const needsCleanup=orphanCount>0 || reversalCount>0;
+      const bg=needsCleanup?"#fef3e6":"#f8fafc";
+      html+=`<div class="panel" style="background:${bg}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <h3 style="margin:0">Journal health</h3>
+            <p class="muted" style="margin:8px 0 0;line-height:1.7">
+              <strong>${health.total_entries||0}</strong> total entries ·
+              <strong>${health.auto_posted||0}</strong> auto-posted ·
+              <strong>${health.manual||0}</strong> manual ·
+              <strong style="color:${reversalCount>0?'#b42318':'inherit'}">${reversalCount}</strong> reversals ·
+              <strong style="color:${orphanCount>0?'#b42318':'inherit'}">${orphanCount}</strong> orphaned
+            </p>
+            ${needsCleanup&&canManage?`<p class="muted" style="margin:6px 0 0">Duplicates detected. Clean up to remove reversal noise and keep only current postings.</p>`:""}
+            ${needsCleanup&&!canManage?`<p class="muted" style="margin:6px 0 0">Duplicates detected. Ask an administrator to clean up.</p>`:""}
+          </div>
+          ${needsCleanup&&canManage?`<button id="cleanupJournalBtn" class="btn primary">Clean up duplicates</button>`:""}
+        </div>
+      </div>`;
+    }
+
+    if(!entries.length){
+      html+='<div class="panel"><div class="empty"><h3>No journal entries yet</h3><p class="muted">Journal entries appear here automatically when costs, income and trip deliveries are recorded.</p></div></div>';
+      $("content").innerHTML=html;
+      $("cleanupJournalBtn")?.addEventListener("click",handleJournalCleanup);
+      return;
+    }
+
+    html+=`<div class="panel"><div class="toolbar">
+      <input id="jSearch" placeholder="Search descriptions…">
+      <select id="jSource">
+        <option value="">All sources</option>
+        <option value="costs">Costs</option>
+        <option value="income">Income</option>
+        <option value="trips">Trips</option>
+        <option value="payroll_runs">Payroll</option>
+        <option value="staff_advances">Advances</option>
+        <option value="supplier_bills">Supplier bills</option>
+        <option value="journal">Manual</option>
+        <option value="reversal">Reversals only</option>
+      </select>
+      <span class="muted">${entries.length} entries (max 500)</span>
+    </div></div>`;
+
+    html+=`<div class="panel" style="padding:0"><div class="tablewrap" style="border:0;border-radius:0">
+      <table><thead><tr><th>Date</th><th>Reference</th><th>Description</th><th>Source</th><th class="num">Amount</th><th>Action</th></tr></thead><tbody>
+      ${entries.map(e=>{
+        const totalDebit=(e.simcha_journal_lines||[]).reduce((s,l)=>s+(parseFloat(l.debit)||0),0);
+        const isReversal=!!e.reversal_of;
+        const srcClass=isReversal?"bad":(e.source_collection==="costs"?"warn":e.source_collection==="income"?"good":e.source_collection==="trips"?"good":"");
+        const sourceLabel=isReversal?"REVERSAL":(e.source_collection||"manual");
+        return `<tr data-jrow="${esc(e.id)}" data-jtext="${esc((e.description||"").toLowerCase())}" data-jsource="${esc(sourceLabel.toLowerCase())}">
+          <td data-label="Date">${esc(e.entry_date)}</td>
+          <td data-label="Reference"><strong>${esc(e.journal_reference)}</strong></td>
+          <td data-label="Description">${esc(e.description)}</td>
+          <td data-label="Source"><span class="tag ${srcClass}">${esc(sourceLabel)}</span></td>
+          <td data-label="Amount" class="num">${fmtCurr(totalDebit)}</td>
+          <td data-label="Action"><div class="actions">
+            <button class="mini" data-jid="${esc(e.id)}">Lines</button>
+            ${canDelete?`<button class="mini del" data-jdel="${esc(e.id)}">Delete</button>`:""}
+          </div></td>
+        </tr>`;
+      }).join("")}
+      </tbody></table></div></div>`;
+
+    $("content").innerHTML=html;
+
+    $("cleanupJournalBtn")?.addEventListener("click",handleJournalCleanup);
+
+    const filter=()=>{
+      const q=$("jSearch").value.toLowerCase(),s=$("jSource").value;
+      document.querySelectorAll("#content tbody tr[data-jrow]").forEach(tr=>{
+        const txt=tr.dataset.jtext||"";
+        const src=tr.dataset.jsource||"";
+        tr.hidden=!(txt.includes(q)&&(!s||src.includes(s)));
+      });
+    };
+    $("jSearch").oninput=filter;
+    $("jSource").onchange=filter;
+
+    $("content").querySelectorAll("[data-jid]").forEach(b=>b.onclick=()=>{
+      const entry=entries.find(e=>e.id===b.dataset.jid);
+      if(entry)showJournalLines(entry);
+    });
+
+    $("content").querySelectorAll("[data-jdel]").forEach(b=>b.onclick=async()=>{
+      if(!confirm("Delete this journal entry permanently?\n\nThis cannot be undone. The source record (cost/income/trip) will keep its data, but the accounting entry will be gone."))return;
+      try{
+        const{error}=await db.rpc("simcha_journal_delete",{p_id:b.dataset.jdel});
+        if(error)throw error;
+        msg("Entry deleted.");await loadJournal();
+      }catch(err){msg("Delete failed: "+err.message,"error")}
+    });
+
+  }catch(e){$("content").innerHTML=`<div class="panel">Unable to load journal: ${esc(e.message)}</div>`}
+}
+
+async function handleJournalCleanup(){
+  const ok=confirm("Clean up duplicate journal entries?\n\nThis will permanently remove:\n• All reversal entries\n• All orphaned/outdated entries\n\nCurrent active postings will be kept. This cannot be undone.\n\nContinue?");
+  if(!ok)return;
+  const btn=$("cleanupJournalBtn");
+  if(btn){btn.disabled=true;btn.textContent="Cleaning…"}
+  try{
+    const{data,error}=await db.rpc("simcha_journal_cleanup",{p_confirm:"CLEAN"});
+    if(error)throw error;
+    const d=data||{};
+    msg(`Cleaned up: ${d.entries_deleted||0} entries and ${d.lines_deleted||0} lines removed. ${d.current_entries_kept||0} current entries kept.`);
+    await loadJournal();
+  }catch(e){msg("Cleanup failed: "+e.message,"error")}
+  finally{if(btn){btn.disabled=false;btn.textContent="Clean up duplicates"}}
+}
+
+function showJournalLines(entry){
+  $("modalTitle").textContent="Journal "+entry.journal_reference;
+  const revTag=entry.reversal_of?` <span class="tag bad">REVERSAL of ${esc(entry.reversal_of)}</span>`:"";
+  $("modalNotice").innerHTML=`<strong>${esc(entry.entry_date)}</strong> — ${esc(entry.description)}${revTag}`;
+  $("save").textContent="Close";$("save").type="button";
+  $("save").onclick=()=>{closeForm();$("save").type="submit";$("save").textContent="Save record"};
+  $("calcPreview").classList.add("hidden");
+  const lines=entry.simcha_journal_lines||[];
+  $("fields").innerHTML=`<div class="span2">
+    <div class="tablewrap"><table><thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead><tbody>
+    ${lines.map(l=>`<tr>
+      <td data-label="Account"><strong>${esc(l.account_code)}</strong></td>
+      <td data-label="Debit" class="num">${parseFloat(l.debit)>0?fmtCurr(l.debit):"—"}</td>
+      <td data-label="Credit" class="num">${parseFloat(l.credit)>0?fmtCurr(l.credit):"—"}</td>
+    </tr>`).join("")}
+    </tbody></table></div>
+  </div>`;
+  $("modal").classList.remove("hidden");$("modal").dataset.ready="1";
+  $("recordForm").onsubmit=e=>{e.preventDefault();closeForm();$("save").type="submit";$("save").textContent="Save record"};
+}
+
 /* ===== FINANCIAL REPORTS ===== */
 async function loadReports(){
   $("content").innerHTML='<div class="panel" style="text-align:center">Loading reports…</div>';
@@ -697,66 +845,6 @@ async function renderReportBody(tab,from,to){
       $("ledgerLoad").click();
     }
   }catch(e){body.innerHTML=`<div class="panel">Report failed: ${esc(e.message)}</div>`}
-}
-
-/* ===== JOURNAL ===== */
-async function loadJournal(){
-  $("content").innerHTML='<div class="panel" style="text-align:center">Loading journal entries…</div>';
-  try{
-    const{data,error}=await db.from("simcha_journal_entries")
-      .select("*, simcha_journal_lines(account_code, debit, credit)")
-      .order("entry_date",{ascending:false}).order("created_at",{ascending:false}).limit(500);
-    if(error)throw error;
-    const entries=data||[];
-    if(!entries.length){
-      $("content").innerHTML='<div class="panel"><div class="empty"><h3>No journal entries yet</h3><p class="muted">Journal entries appear here automatically when costs, income and trip deliveries are recorded.</p></div></div>';
-      return;
-    }
-    let html=`<div class="panel"><div class="toolbar">
-      <input id="jSearch" placeholder="Search descriptions…">
-      <select id="jSource"><option value="">All sources</option><option value="costs">Costs</option><option value="income">Income</option><option value="trips">Trips</option><option value="payroll_runs">Payroll</option><option value="staff_advances">Advances</option><option value="supplier_bills">Supplier bills</option><option value="journal">Manual</option></select>
-      <span class="muted">${entries.length} entries (max 500)</span>
-    </div></div>`;
-    html+=`<div class="panel" style="padding:0"><div class="tablewrap" style="border:0;border-radius:0">
-      <table><thead><tr><th>Date</th><th>Reference</th><th>Description</th><th>Source</th><th class="num">Amount</th><th>Action</th></tr></thead><tbody>
-      ${entries.map(e=>{
-        const totalDebit=(e.simcha_journal_lines||[]).reduce((s,l)=>s+(parseFloat(l.debit)||0),0);
-        const srcClass=e.source_collection==="costs"?"warn":e.source_collection==="income"?"good":e.source_collection==="trips"?"good":"";
-        return `<tr>
-          <td data-label="Date">${esc(e.entry_date)}</td>
-          <td data-label="Reference"><strong>${esc(e.journal_reference)}</strong></td>
-          <td data-label="Description">${esc(e.description)}</td>
-          <td data-label="Source"><span class="tag ${srcClass}">${esc(e.source_collection||"manual")}</span></td>
-          <td data-label="Amount" class="num">${fmtCurr(totalDebit)}</td>
-          <td data-label="Action"><button class="mini" data-jid="${esc(e.id)}">Lines</button></td>
-        </tr>`;
-      }).join("")}
-      </tbody></table></div></div>`;
-    $("content").innerHTML=html;
-    const filter=()=>{const q=$("jSearch").value.toLowerCase(),s=$("jSource").value;document.querySelectorAll("#content tbody tr").forEach(tr=>{const txt=tr.textContent.toLowerCase();const src=tr.querySelector(".tag")?.textContent.toLowerCase()||"";tr.hidden=!(txt.includes(q)&&(!s||src.includes(s)))})};
-    $("jSearch").oninput=filter;$("jSource").onchange=filter;
-    $("content").querySelectorAll("[data-jid]").forEach(b=>b.onclick=()=>{const entry=entries.find(e=>e.id===b.dataset.jid);if(!entry)return;showJournalLines(entry)});
-  }catch(e){$("content").innerHTML=`<div class="panel">Unable to load journal: ${esc(e.message)}</div>`}
-}
-
-function showJournalLines(entry){
-  $("modalTitle").textContent="Journal "+entry.journal_reference;
-  $("modalNotice").innerHTML=`<strong>${esc(entry.entry_date)}</strong> — ${esc(entry.description)}`;
-  $("save").textContent="Close";$("save").type="button";
-  $("save").onclick=()=>{closeForm();$("save").type="submit";$("save").textContent="Save record"};
-  $("calcPreview").classList.add("hidden");
-  const lines=entry.simcha_journal_lines||[];
-  $("fields").innerHTML=`<div class="span2">
-    <div class="tablewrap"><table><thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead><tbody>
-    ${lines.map(l=>`<tr>
-      <td data-label="Account"><strong>${esc(l.account_code)}</strong></td>
-      <td data-label="Debit" class="num">${parseFloat(l.debit)>0?fmtCurr(l.debit):"—"}</td>
-      <td data-label="Credit" class="num">${parseFloat(l.credit)>0?fmtCurr(l.credit):"—"}</td>
-    </tr>`).join("")}
-    </tbody></table></div>
-  </div>`;
-  $("modal").classList.remove("hidden");$("modal").dataset.ready="1";
-  $("recordForm").onsubmit=e=>{e.preventDefault();closeForm();$("save").type="submit";$("save").textContent="Save record"};
 }
 
 /* ===== ANALYSIS ===== */
@@ -1064,10 +1152,12 @@ async function dashboard(){
     }
 
     let pendingApprovals=[];
-    try{
-      const{data}=await db.from("simcha_approvals").select("*").eq("status","Pending").order("requested_at",{ascending:false}).limit(30);
-      pendingApprovals=data||[];
-    }catch(e){}
+    if(permitted().includes("approvals")){
+      try{
+        const{data}=await db.from("simcha_approvals").select("*").eq("status","Pending").order("requested_at",{ascending:false}).limit(30);
+        pendingApprovals=data||[];
+      }catch(e){}
+    }
     if(pendingApprovals.length){
       html+=`<div class="panel"><h3>Pending approvals (${pendingApprovals.length})</h3>`;
       html+=isApprover()?`<p class="muted" style="margin:0 0 10px">Duo control: requests you submitted cannot be decided by you.</p>`:`<p class="muted" style="margin:0 0 10px">Awaiting a Management approver.</p>`;
